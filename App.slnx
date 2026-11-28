@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="api/Core/App.Application/App.Application.csproj" />
+    <Project Path="api/Core/App.Domain/App.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="api/Infrastructure/App.Infrastructure/App.Infrastructure.csproj" />
+    <Project Path="api/Infrastructure/App.Persistence/App.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="api/Presentation/App.API/App.API.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/App.ArchitectureTests/App.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>
