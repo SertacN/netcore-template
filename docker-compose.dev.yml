@@ -1,0 +1,26 @@
+# Development: PostgreSQL and a fake mail server. The API runs on your machine (Rider).
+name: netcore-app-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: netcore_db_dev
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_dev:/var/lib/postgresql   # 18+: the parent folder, not .../data
+
+  # Catches every mail the API sends; nothing leaves your machine. Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: netcore_mail_dev
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # web inbox
+
+volumes:
+  pgdata_dev:
