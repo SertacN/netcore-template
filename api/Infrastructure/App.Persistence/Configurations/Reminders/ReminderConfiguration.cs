@@ -26,6 +26,6 @@ internal sealed class ReminderConfiguration : IEntityTypeConfiguration<Reminder>
             .HasDatabaseName("IX_Reminders_Due");
 
         // Soft delete: every LINQ query on Reminders silently skips deleted rows.
-        builder.HasQueryFilter(r => !r.IsDeleted);
+        builder.HasQueryFilter(QueryFilters.SoftDelete, r => !r.IsDeleted);
     }
 }
