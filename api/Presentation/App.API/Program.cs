@@ -1,23 +1,28 @@
+using App.API.Extensions;
+using App.Application;
+using App.Infrastructure;
+using App.Persistence;
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services));
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// Every layer registers its own services; this file only puts them together.
+builder.Services
+    .AddApplication()
+    .AddInfrastructure(builder.Configuration)
+    .AddPersistence(builder.Configuration)
+    .AddPresentation(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+// Development only (see appsettings.Development.json). Production runs migrations
+// once, as a deploy step: `dotnet App.API.dll migrate` (chapter 12).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+    await app.MigrateDatabaseAsync();
 
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
+app.UsePresentation();
+await app.RunAsync();
