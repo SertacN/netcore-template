@@ -13,7 +13,8 @@ internal sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserS
         // so the database itself refuses a second settings row for the same user.
         builder.HasOne<User>().WithOne().HasForeignKey<UserSettings>(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
 
-        builder.Property(s => s.TimeZone).HasMaxLength(64);
-        builder.Property(s => s.Language).HasMaxLength(35); // BCP 47 tags are short; 35 is the common cap
+        builder.Property(s => s.TimeZone).HasMaxLength(UserSettings.TimeZoneMaxLength);
+        builder.Property(s => s.Language)
+            .HasMaxLength(UserSettings.LanguageMaxLength); // BCP 47 tags are short; 35 is the common cap
     }
 }

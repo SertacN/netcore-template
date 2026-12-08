@@ -11,10 +11,10 @@ internal sealed class ReminderConfiguration : IEntityTypeConfiguration<Reminder>
     {
         builder.HasKey(r => r.Id);
         builder.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(r => r.Title).HasMaxLength(200).IsRequired();
-        builder.Property(r => r.Note).HasMaxLength(2000);
+        builder.Property(r => r.Title).HasMaxLength(Reminder.TitleMaxLength).IsRequired();
+        builder.Property(r => r.Note).HasMaxLength(Reminder.NoteMaxLength);
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
-        builder.Property(r => r.ImageUrl).HasMaxLength(500);
+        builder.Property(r => r.ImageUrl).HasMaxLength(Reminder.ImageUrlMaxLength);
 
         // Every list query filters by owner and sorts by time.
         builder.HasIndex(r => new { r.UserId, r.RemindAt });

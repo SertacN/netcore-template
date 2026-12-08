@@ -9,14 +9,14 @@ internal sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
     public void Configure(EntityTypeBuilder<Address> builder)
     {
         builder.HasKey(a => a.Id);
-        builder.Property(a => a.Title).HasMaxLength(50).IsRequired();
-        builder.Property(a => a.Line1).HasMaxLength(200).IsRequired();
-        builder.Property(a => a.Line2).HasMaxLength(200);
-        builder.Property(a => a.Country).HasMaxLength(100).IsRequired();
-        builder.Property(a => a.CountryCode).HasMaxLength(2).IsFixedLength().IsRequired();
-        builder.Property(a => a.City).HasMaxLength(100).IsRequired();
-        builder.Property(a => a.District).HasMaxLength(100);
-        builder.Property(a => a.PostalCode).HasMaxLength(20);
+        builder.Property(a => a.Title).HasMaxLength(Address.TitleMaxLength).IsRequired();
+        builder.Property(a => a.Line1).HasMaxLength(Address.LineMaxLength).IsRequired();
+        builder.Property(a => a.Line2).HasMaxLength(Address.LineMaxLength);
+        builder.Property(a => a.Country).HasMaxLength(Address.CountryMaxLength).IsRequired();
+        builder.Property(a => a.CountryCode).HasMaxLength(Address.CountryCodeLength).IsFixedLength().IsRequired();
+        builder.Property(a => a.City).HasMaxLength(Address.CityMaxLength).IsRequired();
+        builder.Property(a => a.District).HasMaxLength(Address.DistrictMaxLength);
+        builder.Property(a => a.PostalCode).HasMaxLength(Address.PostalCodeMaxLength);
 
         // One user, many addresses. When the user deletes their account, the addresses go too.
         builder.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);

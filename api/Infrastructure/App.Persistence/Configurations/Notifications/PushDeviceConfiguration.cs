@@ -11,8 +11,8 @@ internal sealed class PushDeviceConfiguration : IEntityTypeConfiguration<PushDev
     {
         builder.HasKey(p => p.Id);
         builder.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(p => p.Provider).HasMaxLength(20).IsRequired();
-        builder.Property(p => p.Token).HasMaxLength(512).IsRequired();
+        builder.Property(p => p.Provider).HasMaxLength(PushDevice.ProviderMaxLength).IsRequired();
+        builder.Property(p => p.Token).HasMaxLength(PushDevice.TokenMaxLength).IsRequired();
 
         // A device token is one device: it can belong to one user at a time.
         builder.HasIndex(p => new { p.Provider, p.Token }).IsUnique();

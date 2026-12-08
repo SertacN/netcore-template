@@ -4,6 +4,12 @@ namespace App.Domain.Users;
 
 public class User : BaseEntity
 {
+    // Field limits: the table (Persistence) and the request rules (Application) both read these,
+    // so the two can never drift apart.
+    public const int EmailMaxLength = 254; // the longest address the e-mail standards allow
+    public const int NameMaxLength = 100; // Name and Surname
+    public const int PhoneMaxLength = 16; // "+" and at most 15 digits
+
     // E.164: a plus sign, then 7 to 15 digits, no spaces or dashes ("+905321234567").
     public const string PhonePattern = @"^\+[1-9]\d{6,14}$";
 

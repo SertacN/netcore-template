@@ -11,7 +11,7 @@ internal sealed class TagConfiguration : IEntityTypeConfiguration<Tag>
     {
         builder.HasKey(t => t.Id);
         builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(t => t.Name).HasMaxLength(50).IsRequired();
+        builder.Property(t => t.Name).HasMaxLength(Tag.NameMaxLength).IsRequired();
 
         // A user cannot have "work" twice; also the index behind "find my tags by name".
         builder.HasIndex(t => new { t.UserId, t.Name }).IsUnique();

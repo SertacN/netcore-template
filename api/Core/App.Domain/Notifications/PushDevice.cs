@@ -6,6 +6,9 @@ namespace App.Domain.Notifications;
 /// ("fcm", "apns", "expo"...). Which services exist is not the domain's business.
 public class PushDevice : BaseEntity
 {
+    public const int ProviderMaxLength = 20;
+    public const int TokenMaxLength = 512;
+
     public Guid UserId { get; set; }
     public required string Provider { get; set; }
     public required string Token { get; set; }
