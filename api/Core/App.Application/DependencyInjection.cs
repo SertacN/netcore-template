@@ -2,7 +2,10 @@ using System.Reflection;
 using System.Text.Json;
 using App.Application.Common.Abstractions;
 using App.Application.Common.Behaviors;
+using App.Application.Common.Guests;
 using App.Application.Common.Messaging;
+using App.Application.Features.Auth;
+using App.Application.Features.Auth.Guests;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -30,6 +33,11 @@ public static class DependencyInjection
         RegisterImplementations(services, assembly, typeof(IBackgroundJob<>), asSelf: true);
 
         // Feature-specific services are added here.
+        services.AddScoped<SessionIssuer>();
+        services.AddScoped<GuestAdoption>();
+
+        // Every module's IGuestMerger, found like the handlers: a new module's is picked up by itself.
+        RegisterImplementations(services, assembly, typeof(IGuestMerger), asSelf: false);
 
         return services;
     }
@@ -42,7 +50,8 @@ public static class DependencyInjection
         foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false }))
         {
             foreach (var service in type.GetInterfaces()
-                         .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == openInterface))
+                         .Where(i => i == openInterface
+                                     || (i.IsGenericType && i.GetGenericTypeDefinition() == openInterface)))
             {
                 if (asSelf) services.TryAddScoped(type);
                 else services.AddScoped(service, type);
