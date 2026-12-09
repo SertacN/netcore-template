@@ -35,6 +35,8 @@ public static class PresentationServices
         services.AddSignalR();
         services.AddSingleton<IUserIdProvider, SubClaimUserIdProvider>();
         services.AddSingleton<IRealtimeNotifier, SignalRNotifier>();
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IRequestLanguage, HttpRequestLanguage>();
 
         services.AddAppAuthentication();
         services.AddAppRateLimiting();

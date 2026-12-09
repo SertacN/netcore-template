@@ -2,9 +2,11 @@ using System.Reflection;
 using System.Text.Json;
 using App.Application.Common.Abstractions;
 using App.Application.Common.Behaviors;
+using App.Application.Common.Emails;
 using App.Application.Common.Guests;
 using App.Application.Common.Messaging;
 using App.Application.Features.Auth;
+using App.Application.Features.Auth.Emails;
 using App.Application.Features.Auth.Guests;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +36,8 @@ public static class DependencyInjection
 
         // Feature-specific services are added here.
         services.AddScoped<SessionIssuer>();
+        services.AddScoped<EmailComposer>();
+        services.AddScoped<AccountMailer>();
         services.AddScoped<GuestAdoption>();
 
         // Every module's IGuestMerger, found like the handlers: a new module's is picked up by itself.
