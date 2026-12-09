@@ -18,7 +18,8 @@ internal sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSe
         mime.From.Add(MailboxAddress.Parse(o.From));
         mime.To.Add(MailboxAddress.Parse(message.To));
         mime.Subject = message.Subject;
-        mime.Body = new TextPart("plain") { Text = message.TextBody };
+        // Text and HTML together when there is HTML: a client that shows no HTML still reads the text.
+        mime.Body = new BodyBuilder { TextBody = message.TextBody, HtmlBody = message.HtmlBody }.ToMessageBody();
 
         // 465 speaks TLS from the first byte; other ports must upgrade with STARTTLS or fail.
         var security = !o.RequireTls ? SecureSocketOptions.None
