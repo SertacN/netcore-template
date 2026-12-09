@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207210211_InitialCreate";
+    public override string LastMigrationId => "20261209183108_MakeUserNamesOptional";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -441,7 +441,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Users", t =>
                     {
-                        t.HasCheckConstraint("CK_Users_GuestOrIdentity", "(\"IsGuest\" AND \"Email\" IS NULL) OR (NOT \"IsGuest\" AND \"Email\" IS NOT NULL AND \"Name\" IS NOT NULL AND \"Surname\" IS NOT NULL)");
+                        t.HasCheckConstraint("CK_Users_GuestOrIdentity", "(\"IsGuest\" AND \"Email\" IS NULL) OR (NOT \"IsGuest\" AND \"Email\" IS NOT NULL)");
                     });
             });
 

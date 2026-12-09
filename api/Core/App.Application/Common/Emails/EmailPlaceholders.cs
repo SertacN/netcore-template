@@ -30,4 +30,9 @@ public static partial class EmailPlaceholders
     /// A placeholder without a value stays as written: a typo shows up instead of vanishing.
     public static string Fill(string text, IReadOnlyDictionary<string, string> values) =>
         Pattern().Replace(text, m => values.TryGetValue(m.Groups[1].Value, out var value) ? value : m.Value);
+
+    /// The value of {{name}}: the name when there is one, otherwise the address before "@"
+    /// ("ali.yilmaz"), so a greeting never reads "Hello ,". The name is optional (User.Name).
+    public static string NameOrMailbox(string? name, string email) =>
+        string.IsNullOrWhiteSpace(name) ? email.Split('@')[0] : name;
 }

@@ -13,9 +13,11 @@ public class User : BaseEntity
     // E.164: a plus sign, then 7 to 15 digits, no spaces or dashes ("+905321234567").
     public const string PhonePattern = @"^\+[1-9]\d{6,14}$";
 
-    // Null only for a guest (IsGuest): the database refuses a member without them
+    // Optional for everyone: a member can sign up with only an e-mail and add a name later.
     public string? Name { get; set; }
     public string? Surname { get; set; }
+
+    // Null only for a guest (IsGuest): the database refuses a member without one.
     public string? Email { get; set; }
     public string? Phone { get; set; } // optional; always E.164 (PhonePattern)
     public string? PasswordHash { get; set; } // null: signed up with Google / Apple and never set one

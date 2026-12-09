@@ -14,10 +14,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email).HasMaxLength(User.EmailMaxLength);
         builder.HasIndex(u => u.Email).IsUnique(); // PostgreSQL lets any number of NULLs (guests) through
 
-        // NULL is for guests ONLY: the database itself refuses a member without an address or name.
+        // A guest has no address and a member always has one: the database itself refuses anything else.
+        // Name and Surname are optional for everyone, so they are not in here.
         builder.ToTable(t => t.HasCheckConstraint("CK_Users_GuestOrIdentity",
             "(\"IsGuest\" AND \"Email\" IS NULL) OR " +
-            "(NOT \"IsGuest\" AND \"Email\" IS NOT NULL AND \"Name\" IS NOT NULL AND \"Surname\" IS NOT NULL)"));
+            "(NOT \"IsGuest\" AND \"Email\" IS NOT NULL)"));
 
         // Behind "guests nobody has seen for 180 days": a partial index, members are not in it.
         builder.HasIndex(u => u.LastSeenAt).HasFilter("\"IsGuest\"");

@@ -14,7 +14,7 @@ internal static class AccountEmails
 
     private static Dictionary<string, string> Values(User user, params (string Key, string Value)[] more)
     {
-        var values = new Dictionary<string, string> { ["name"] = user.Name ?? "" };
+        var values = new Dictionary<string, string> { ["name"] = EmailPlaceholders.NameOrMailbox(user.Name, To(user)) };
         foreach (var (key, value) in more)
             values[key] = value;
         return values;
