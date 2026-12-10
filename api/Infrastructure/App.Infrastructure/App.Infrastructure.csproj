@@ -7,19 +7,21 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Core\App.Application\App.Application.csproj" />
+        <ProjectReference Include="..\..\Core\App.Application\App.Application.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
-      <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
-      <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
-      <PackageReference Include="MailKit" Version="5.0.0" />
-      <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
-      <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
-      <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-      <PackageReference Include="SkiaSharp" Version="4.159.0" />
-      <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+        <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
+        <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
+        <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
+        <PackageReference Include="MailKit" Version="5.1.0" />
+        <!-- CVE-2026-128145: IdentityModel 8.25 brings the vulnerable 10.0.2. Remove once it asks for >= 11.0.1 itself. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+        <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     </ItemGroup>
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -7,25 +7,25 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1"/>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.0" />
-        <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
-        <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1"/>
+        <PackageReference Include="Scalar.AspNetCore" Version="3.5.0"/>
+        <PackageReference Include="Serilog.AspNetCore" Version="11.0.1"/>
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Core\App.Application\App.Application.csproj" />
-      <ProjectReference Include="..\..\Infrastructure\App.Infrastructure\App.Infrastructure.csproj" />
-      <ProjectReference Include="..\..\Infrastructure\App.Persistence\App.Persistence.csproj" />
+        <ProjectReference Include="..\..\Core\App.Application\App.Application.csproj"/>
+        <ProjectReference Include="..\..\Infrastructure\App.Infrastructure\App.Infrastructure.csproj"/>
+        <ProjectReference Include="..\..\Infrastructure\App.Persistence\App.Persistence.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Controllers\" />
+        <Folder Include="Controllers\"/>
     </ItemGroup>
 
 </Project>
