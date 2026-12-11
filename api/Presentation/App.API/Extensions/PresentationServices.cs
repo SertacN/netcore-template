@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using App.API.Auth;
+using App.API.BackgroundServices;
 using App.API.Common;
 using App.API.Realtime;
 using App.Application.Common.Abstractions;
@@ -35,6 +36,7 @@ public static class PresentationServices
         services.AddSignalR();
         services.AddSingleton<IUserIdProvider, SubClaimUserIdProvider>();
         services.AddSingleton<IRealtimeNotifier, SignalRNotifier>();
+        services.AddHostedService<PeriodicCleanup>();
         services.AddHttpContextAccessor();
         services.AddSingleton<IRequestLanguage, HttpRequestLanguage>();
 
