@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:5080
+
+### 1. Mobile login
+POST {{baseUrl}}/api/v1/auth/mobile/login
+Content-Type: application/json
+
+{ "email": "sertac@example.com", "password": "Demo1234" }
+
+> {%
+    client.global.set("accessA", response.body.tokens.accessToken);
+    client.global.set("refreshA", response.body.tokens.refreshToken);
+%}
+
+### 2. Who am I (Bearer header)
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessA}}
+
+### 3. Rotate: token A -> token B
+POST {{baseUrl}}/api/v1/auth/mobile/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshA}}" }
+
+> {% client.global.set("refreshB", response.body.tokens.refreshToken); %}
+
+### 4. Wait 10+ seconds, then replay token A: theft detected -> 401
+POST {{baseUrl}}/api/v1/auth/mobile/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshA}}" }
+
+### 5. Token B died with its family -> 401
+POST {{baseUrl}}/api/v1/auth/mobile/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshB}}" }
