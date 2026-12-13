@@ -5,6 +5,7 @@ using App.Application.Common.Behaviors;
 using App.Application.Common.Emails;
 using App.Application.Common.Guests;
 using App.Application.Common.Messaging;
+using App.Application.Common.Notifications;
 using App.Application.Features.Auth;
 using App.Application.Features.Auth.Emails;
 using App.Application.Features.Auth.Guests;
@@ -36,6 +37,7 @@ public static class DependencyInjection
 
         // Feature-specific services are added here.
         services.AddScoped<SessionIssuer>();
+        services.AddScoped<INotifier, Notifier>();
         services.AddScoped<EmailComposer>();
         services.AddScoped<AccountMailer>();
         services.AddScoped<GuestAdoption>();
