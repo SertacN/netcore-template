@@ -44,6 +44,12 @@ public sealed class MobileAuthController : ApiControllerBase
     public async Task<ActionResult<MobileSessionResponse>> Login(LoginCommand command, CancellationToken ct) =>
         MobileSessionResponse.From(await Sender.Send(command, ct));
 
+    [HttpPost("external")]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<MobileSessionResponse>>
+        External(ExternalLoginCommand command, CancellationToken ct) =>
+        MobileSessionResponse.From(await Sender.Send(command, ct));
+
     [HttpPost("refresh")]
     [EnableRateLimiting(RateLimitPolicies.Refresh)]
     public async Task<ActionResult<MobileSessionResponse>>

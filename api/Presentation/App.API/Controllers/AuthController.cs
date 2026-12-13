@@ -84,6 +84,12 @@ public sealed class AuthController(IOptions<JwtOptions> jwt, IWebHostEnvironment
     public async Task<ActionResult<UserDto>> Login(LoginCommand command, CancellationToken ct) =>
         StartSession(await Sender.Send(command with { GuestRefreshToken = SessionCookie }, ct));
 
+    // Google / Apple: the browser got an ID token from the provider's own sign-in window.
+    [HttpPost("external")]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<UserDto>> External(ExternalLoginCommand command, CancellationToken ct) =>
+        StartSession(await Sender.Send(command with { GuestRefreshToken = SessionCookie }, ct));
+
     [HttpPost("refresh")]
     [EnableRateLimiting(RateLimitPolicies.Refresh)]
     public async Task<ActionResult<UserDto>> Refresh(CancellationToken ct)
