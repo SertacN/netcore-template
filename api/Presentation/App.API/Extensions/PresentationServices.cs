@@ -37,6 +37,7 @@ public static class PresentationServices
         services.AddSingleton<IUserIdProvider, SubClaimUserIdProvider>();
         services.AddSingleton<IRealtimeNotifier, SignalRNotifier>();
         services.AddHostedService<PeriodicCleanup>();
+        services.AddHostedService<DueReminderDispatcher>(); // reminders: .NET's own background loop
         services.AddHttpContextAccessor();
         services.AddSingleton<IRequestLanguage, HttpRequestLanguage>();
 
