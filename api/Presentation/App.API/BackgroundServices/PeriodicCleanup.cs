@@ -1,4 +1,5 @@
 using App.Application.Common.Messaging;
+using App.Application.Common.Trash;
 using App.Application.Features.Auth.Lifecycle;
 
 namespace App.API.BackgroundServices;
@@ -23,6 +24,10 @@ internal sealed class PeriodicCleanup(IServiceScopeFactory scopes, ILogger<Perio
                     logger.LogInformation(
                         "Removed {Unverified} unverified, {Deleted} deleted and {StaleGuests} stale guest accounts",
                         accounts.Unverified, accounts.Deleted, accounts.StaleGuests);
+
+                var emptied = await sender.Send(new EmptyTrashCommand(), stoppingToken);
+                if (emptied > 0)
+                    logger.LogInformation("Emptied {Count} rows from the trash", emptied);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
