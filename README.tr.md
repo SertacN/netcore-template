@@ -69,9 +69,9 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
   koddaki yerleşik metinler kullanılıyor. 🚧
 - WebP'ye çevrilen resim yüklemeleri (en fazla 5 MB ve 2048 piksel). 🚧
 - Çöp kutulu soft delete. Silinen kayıtlar 30 gün bekliyor, sonra kalıcı olarak siliniyor. Bu,
-  `ISoftDeletable` uygulayan her entity için ek kod yazmadan çalışıyor. 🚧
+  `ISoftDeletable` uygulayan her entity için ek kod yazmadan çalışıyor.
 - Örnek modül, **Reminders**: sayfalama ve filtreleme, etiketler (çoka-çok), soft delete ve
-  çöp kutusu, zamanı gelen hatırlatıcıların bildirim olarak gönderilmesi. 🚧
+  çöp kutusu, zamanı gelen hatırlatıcıların bildirim olarak gönderilmesi.
 
 **Altyapı**
 
@@ -89,7 +89,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 
 - [x] Hesaplar ve oturumlar: e-posta + şifre, Google / Apple, misafirler, askıya alma, silme
 - [x] Bildirimler: anlık, push, e-posta
-- [ ] Reminders örnek modülü (e-posta bildirimlerini açan Settings ile birlikte)
+- [x] Reminders örnek modülü (e-posta bildirimlerini açan Settings ile birlikte)
 - [ ] E-posta şablonları admin API'si
 - [ ] Resim yükleme
 - [ ] CLI komutları (`create-user`, `migrate`) ve mimari testler
@@ -281,11 +281,11 @@ Feature'lar SignalR'ı, push'u ya da SMTP'yi doğrudan çağırmıyor. Tek bir a
 `INotifier` bir `Notification` satırı kaydediyor ve her kanal için bir Hangfire işi kuyruğa
 koyuyor:
 
-| Kanal   | Ne zaman                                                                   | Nasıl                                                    |
-|---------|----------------------------------------------------------------------------|----------------------------------------------------------|
-| Anlık   | her zaman                                                                  | türünün adını taşıyan bir SignalR olayı (`reminder.due`) |
-| Push    | kullanıcının kayıtlı cihazı varsa                                          | her cihaza, cihazın sağlayıcısı üzerinden                |
-| E-posta | kullanıcı ayarlardan açtıysa (ve adresi onaylıysa) (🚧 ayarlar endpoint'i) | bildirimin metni mail şablonuyla                         |
+| Kanal   | Ne zaman                                           | Nasıl                                                    |
+|---------|----------------------------------------------------|----------------------------------------------------------|
+| Anlık   | her zaman                                          | türünün adını taşıyan bir SignalR olayı (`reminder.due`) |
+| Push    | kullanıcının kayıtlı cihazı varsa                  | her cihaza, cihazın sağlayıcısı üzerinden                |
+| E-posta | kullanıcı ayarlardan açtıysa (ve adresi onaylıysa) | bildirimin metni mail şablonuyla                         |
 
 Her kanal bir `NotificationDelivery` satırı: önce `pending`, sonra `sent` (servis kabul etti) ya
 da `failed` (son hatayla birlikte). Askıya alınmış ya da silinmeyi bekleyen hesaplara bildirim
@@ -311,8 +311,6 @@ Bütün zinciri `POST /api/v1/me/notifications/test` ile deneyebilirsin.
     await conn.start();
 
 ## Reminders (örnek modül)
-
-> 🚧 **Yapım aşamasında:** henüz son sürümde yok. Bkz. [Yol haritası](#yol-haritası).
 
     GET    /api/v1/reminders                 ?status=&tag=&page=&perPage=   (perPage en fazla 100)
     GET    /api/v1/reminders/{id}
@@ -398,9 +396,9 @@ saklanıyor.
     - Hata olursa üç kez deneniyor. İşler iki kez çalıştığında zarar vermemeli.
 - **`BackgroundService` + `PeriodicTimer`:** "Her N dakikada bir bak, zamanı gelen bir şey var
   mı" işleri için.
-    - `DueReminderDispatcher` (30 saniyede bir). 🚧
+    - `DueReminderDispatcher` (30 saniyede bir).
     - `PeriodicCleanup` (saatte bir): onaylanmamış kayıtlar, süresi dolan silme istekleri, uzun
-      süre görülmeyen misafirler, süresi dolmuş linkler ve çöp kutusu 🚧.
+      süre görülmeyen misafirler, süresi dolmuş linkler ve çöp kutusu.
 
   `AddHostedService` ile kaydediliyorlar. API'nin her kopyasında ayrı çalıştıkları için yaptıkları
   işin iki kez yapıldığında zarar vermemesi gerekiyor.
@@ -441,8 +439,6 @@ gerekiyor.
 
 ## Yeni modül eklemek
 
-> 🚧 **Yapım aşamasında:** tarif Reminders modülünü kullanıyor; o modül henüz son sürümde yok.
-
 `Features/Reminders` klasörünü ve controller'ını kopyala, adlarını değiştir. Sonra:
 
 1. Entity'yi (Domain), konfigürasyonunu ve repository'sini (Persistence) ekle.
@@ -460,7 +456,7 @@ Handler'lar, validator'lar ve guest merger'lar otomatik olarak bulunuyor.
 - [ ] Compose dosyalarındaki `name: app` ve `app_*` ile başlayan container ve router adlarını
   değiştir
 - [ ] `Features/Reminders` ve `Features/Settings` klasörlerini (controller'ları, entity'leri,
-  konfigürasyonları ve dispatcher ile birlikte) sil ya da ilk modülüne dönüştür 🚧
+  konfigürasyonları ve dispatcher ile birlikte) sil ya da ilk modülüne dönüştür
 - [ ] Gerekmiyorsa kaldır: SignalR (`Realtime/`), Hangfire (`BackgroundJobs/` ve `AddHangfire`
   satırları), dosya yükleme, Google / Apple girişi ya da misafir hesaplar
 - [ ] `web/` klasörüne bir frontend koy (bkz. [web/README.md](web/README.md))

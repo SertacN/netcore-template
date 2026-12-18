@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-18
+
+### Added
+
+- Reminders, the example module: paging and filtering, tags (many-to-many), a 30-day
+  trash with restore and delete forever, and due reminders sent as notifications
+- Settings (time zone, language, e-mail notifications), one row per user
+- A guest's reminders, tags and settings move into the account on sign-in
+
+### Fixed
+
+- Validation messages are in English on every machine (they followed the OS language)
+- The OpenAPI document shows enums as strings, as the API expects them
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
@@ -14,4 +28,5 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.2.0]: https://github.com/SertacN/netcore-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SertacN/netcore-template/releases/tag/v0.1.0

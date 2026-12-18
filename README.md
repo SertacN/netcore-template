@@ -61,9 +61,9 @@ module, or delete it.
   built-in texts. 🚧
 - Image uploads, re-encoded to WebP (max 5 MB, max 2048 px). 🚧
 - Soft delete with a trash: deleted rows wait 30 days, then go for good. Works for every
-  `ISoftDeletable` entity without per-entity code. 🚧
+  `ISoftDeletable` entity without per-entity code.
 - An example module, **Reminders**: paging and filtering, tags (many-to-many), soft delete
-  and trash, and due reminders sent as notifications. 🚧
+  and trash, and due reminders sent as notifications.
 
 **Plumbing**
 
@@ -80,7 +80,7 @@ module, or delete it.
 
 - [x] Accounts and sessions: e-mail + password, Google / Apple, guests, suspend, delete
 - [x] Notifications: realtime, push, e-mail
-- [ ] Reminders, the example module (with Settings, which turns e-mail notifications on)
+- [x] Reminders, the example module (with Settings, which turns e-mail notifications on)
 - [ ] E-mail templates admin API
 - [ ] Image uploads
 - [ ] CLI commands (`create-user`, `migrate`) and architecture tests
@@ -238,11 +238,11 @@ Features never call SignalR, push or SMTP directly. They call one interface:
 
 `INotifier` stores a `Notification` row and queues one Hangfire job per channel:
 
-| Channel  | When                                                     | How                                                   |
-|----------|----------------------------------------------------------|-------------------------------------------------------|
-| Realtime | always                                                   | a SignalR event named after the type (`reminder.due`) |
-| Push     | the user has registered devices                          | every device, through its provider                    |
-| E-mail   | the user turned it on in settings (🚧 settings endpoint) | the notification's text in the mail layout            |
+| Channel  | When                              | How                                                   |
+|----------|-----------------------------------|-------------------------------------------------------|
+| Realtime | always                            | a SignalR event named after the type (`reminder.due`) |
+| Push     | the user has registered devices   | every device, through its provider                    |
+| E-mail   | the user turned it on in settings | the notification's text in the mail layout            |
 
 Each channel is a `NotificationDelivery` row: `pending`, then `sent` (the service accepted it)
 or `failed` (with the last error). Suspended accounts and accounts waiting for deletion get
@@ -267,8 +267,6 @@ Try the whole chain with `POST /api/v1/me/notifications/test`.
     await conn.start();
 
 ## Reminders (the example module)
-
-> 🚧 **In progress:** not in the current release yet. See the [Roadmap](#roadmap).
 
     GET    /api/v1/reminders                 ?status=&tag=&page=&perPage=   (perPage max 100)
     GET    /api/v1/reminders/{id}
@@ -339,8 +337,8 @@ Two tools, two jobs:
   Implement `IBackgroundJob<TPayload>` and enqueue with `IJobQueue.Enqueue<TJob, TPayload>(payload)`
   after `SaveChangesAsync`. Three attempts on failure. Jobs must be safe to run twice.
 - **A `BackgroundService` + `PeriodicTimer`** for "look every N minutes whether something is
-  due": `DueReminderDispatcher` (30 s, 🚧) and `PeriodicCleanup` (hourly: unconfirmed sign-ups,
-  deletions that are due, stale guests, expired links, the trash 🚧). Register them with
+  due": `DueReminderDispatcher` (30 s) and `PeriodicCleanup` (hourly: unconfirmed sign-ups,
+  deletions that are due, stale guests, expired links, the trash). Register them with
   `AddHostedService`. They run in every API instance, so what they do must be safe to do twice.
 
 ## Rate limits
@@ -376,8 +374,6 @@ variable and the `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secrets are set.
 
 ## Adding a module
 
-> 🚧 **In progress:** the recipe uses the Reminders module, which is not in the current release yet.
-
 Copy `Features/Reminders` and its controller, rename, then:
 
 1. Add the entity (Domain), its configuration and repository (Persistence).
@@ -393,7 +389,7 @@ Handlers, validators and guest mergers are picked up automatically.
 - [ ] `scripts/rename.ps1 -Name YourProject` 🚧
 - [ ] Change `name: app` and the `app_*` container / router names in the compose files
 - [ ] Delete `Features/Reminders` and `Features/Settings` (with their controllers, entities,
-  configurations and the dispatcher) or grow them into your first module 🚧
+  configurations and the dispatcher) or grow them into your first module
 - [ ] Not needed? Remove SignalR (`Realtime/`), Hangfire (`BackgroundJobs/` + the
   `AddHangfire` lines), uploads, Google / Apple sign-in or guest accounts
 - [ ] Put a frontend in `web/` (see [web/README.md](web/README.md))
