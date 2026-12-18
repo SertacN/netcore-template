@@ -16,8 +16,11 @@ public static class PresentationServices
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
         // Enums travel as "published", never as 1.
-        services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
+        var enumsAsStrings = new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+        services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(enumsAsStrings));
+
+        // The OpenAPI document reads these options, not the ones above: without it Scalar shows enums as numbers.
+        services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(enumsAsStrings));
 
         // Every error response, wherever it comes from, carries "code" and "traceId".
         services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
