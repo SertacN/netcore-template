@@ -32,6 +32,14 @@ public static class DependencyInjection
         ValidatorOptions.Global.PropertyNameResolver = (_, member, _) =>
             member is null ? null! : JsonNamingPolicy.CamelCase.ConvertName(member.Name);
 
+        // Messages are for developers and the same on every machine: English, whatever the OS language.
+        // (The client shows its own text by "code" and the keys of "errors".)
+        ValidatorOptions.Global.LanguageManager.Enabled = false;
+
+        // "'remindAt' must not be empty.", not "'remind At'".
+        ValidatorOptions.Global.DisplayNameResolver = (_, member, _) =>
+            member is null ? null! : JsonNamingPolicy.CamelCase.ConvertName(member.Name);
+
         RegisterImplementations(services, assembly, typeof(IRequestHandler<,>), asSelf: false);
         RegisterImplementations(services, assembly, typeof(IBackgroundJob<>), asSelf: true);
 
