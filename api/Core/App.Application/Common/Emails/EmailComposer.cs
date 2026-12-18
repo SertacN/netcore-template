@@ -1,4 +1,5 @@
 using App.Application.Common.Abstractions;
+using App.Application.Common.Languages;
 
 namespace App.Application.Common.Emails;
 
@@ -6,15 +7,19 @@ namespace App.Application.Common.Emails;
 public sealed record TemplatedEmail(string To, string TemplateKey, IReadOnlyDictionary<string, string> Values);
 
 /// Turns a TemplatedEmail into the mail itself: picks the text, fills it in, adds the HTML part.
-public sealed class EmailComposer
+public sealed class EmailComposer(IEmailTemplateStore store)
 {
-    public Task<EmailMessage> ComposeAsync(TemplatedEmail email, string? language, CancellationToken ct)
+    public async Task<EmailMessage> ComposeAsync(TemplatedEmail email, string? language, CancellationToken ct)
     {
         var template = SystemEmailTemplates.Find(email.TemplateKey)
                        ?? throw new InvalidOperationException($"No system e-mail template '{email.TemplateKey}'.");
 
-        // For now the built-in text. Section 13 first looks for a text saved in the panel, in `language`.
-        return Task.FromResult(Build(email.To, template.DefaultSubject, template.DefaultBody, email.Values));
+        // The panel's text in the asked language, its parent ("de-AT" → "de") or the default
+        // language. Nothing saved: the built-in text, so the mail always goes out.
+        var languages = LanguageTags.WithFallbacks(language, SystemEmailTemplates.DefaultLanguage);
+        var saved = await store.FindAsync(template.Key, languages, ct);
+        return Build(email.To, saved?.Subject ?? template.DefaultSubject, saved?.Body ?? template.DefaultBody,
+            email.Values);
     }
 
     /// Fills a text and wraps it: also used for mails written in the panel (Section 13).

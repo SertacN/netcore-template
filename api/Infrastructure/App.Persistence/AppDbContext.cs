@@ -1,4 +1,5 @@
 using App.Application.Common.Abstractions;
+using App.Domain.Emails;
 using App.Domain.Notifications;
 using App.Domain.Reminders;
 using App.Domain.Users;
@@ -22,6 +23,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         // Picks up every IEntityTypeConfiguration in this project.

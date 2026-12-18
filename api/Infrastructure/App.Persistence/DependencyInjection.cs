@@ -1,10 +1,13 @@
 using App.Application.Common.Abstractions;
+using App.Application.Common.Emails;
 using App.Application.Common.Notifications;
 using App.Application.Features.Auth;
+using App.Application.Features.Emails;
 using App.Application.Features.Reminders;
 using App.Application.Features.Settings;
 using App.Persistence.Interceptors;
 using App.Persistence.Repositories;
+using App.Persistence.Repositories.Emails;
 using App.Persistence.Repositories.Notifications;
 using App.Persistence.Repositories.Reminders;
 using App.Persistence.Repositories.Users;
@@ -40,6 +43,9 @@ public static class DependencyInjection
         services.AddScoped<IUserSettingsRepository, UserSettingsRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
+        services.AddScoped<IEmailTemplateRepository, EmailTemplateRepository>();
+        services.AddScoped<IEmailRecipientRepository, EmailRecipientRepository>();
+        services.AddScoped<IEmailTemplateStore, EmailTemplateStore>();
 
         return services;
     }
