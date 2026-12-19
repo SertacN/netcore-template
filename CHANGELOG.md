@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-19
+
+### Added
+
+- E-mail templates in the database, one text per language: system mails can be edited and
+  translated, and fall back to the built-in text when nothing is saved
+- Admin API for e-mails: create, edit and delete templates, list their placeholders,
+  preview with sample values, and send to a few users or addresses
+- Placeholder checks on save: an unknown or a missing required placeholder is refused
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
@@ -28,5 +38,6 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.3.0]: https://github.com/SertacN/netcore-template/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SertacN/netcore-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SertacN/netcore-template/releases/tag/v0.1.0

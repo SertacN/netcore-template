@@ -58,7 +58,7 @@ module, or delete it.
   provider) and e-mail. Every delivery attempt is recorded.
 - E-mail templates in the database, per language, editable from an admin API, with
   placeholder checks and a preview. System mails (confirmation, reset...) fall back to
-  built-in texts. 🚧
+  built-in texts.
 - Image uploads, re-encoded to WebP (max 5 MB, max 2048 px). 🚧
 - Soft delete with a trash: deleted rows wait 30 days, then go for good. Works for every
   `ISoftDeletable` entity without per-entity code.
@@ -81,7 +81,7 @@ module, or delete it.
 - [x] Accounts and sessions: e-mail + password, Google / Apple, guests, suspend, delete
 - [x] Notifications: realtime, push, e-mail
 - [x] Reminders, the example module (with Settings, which turns e-mail notifications on)
-- [ ] E-mail templates admin API
+- [x] E-mail templates admin API
 - [ ] Image uploads
 - [ ] CLI commands (`create-user`, `migrate`) and architecture tests
 - [ ] Docker for production and the deploy workflow
@@ -308,8 +308,6 @@ first save. E-mail notifications are opt-in.
 - **Placeholders** like `{{name}}` and `{{link}}` are checked on save: an unknown or a missing
   required one cannot be saved. `{{name}}` falls back to the part of the address before `@`
   when the user has no name, so a mail never starts with "Hello ,".
-
-🚧 **In progress:** the admin API below. Until then, system mails use the built-in texts.
 
 Admin API (`/api/v1/admin/emails`): list templates and their variables, read / save / delete a
 translation, preview with sample values, and send to a few users or addresses.

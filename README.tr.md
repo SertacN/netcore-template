@@ -66,7 +66,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
   Her gönderim denemesi kaydediliyor.
 - Veritabanında, dile göre tutulan e-posta şablonları. Admin API'si üzerinden düzenleniyor;
   değişken kontrolü ve önizleme var. Sistem mailleri (onay, sıfırlama...) düzenlenmemişse
-  koddaki yerleşik metinler kullanılıyor. 🚧
+  koddaki yerleşik metinler kullanılıyor.
 - WebP'ye çevrilen resim yüklemeleri (en fazla 5 MB ve 2048 piksel). 🚧
 - Çöp kutulu soft delete. Silinen kayıtlar 30 gün bekliyor, sonra kalıcı olarak siliniyor. Bu,
   `ISoftDeletable` uygulayan her entity için ek kod yazmadan çalışıyor.
@@ -90,7 +90,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Hesaplar ve oturumlar: e-posta + şifre, Google / Apple, misafirler, askıya alma, silme
 - [x] Bildirimler: anlık, push, e-posta
 - [x] Reminders örnek modülü (e-posta bildirimlerini açan Settings ile birlikte)
-- [ ] E-posta şablonları admin API'si
+- [x] E-posta şablonları admin API'si
 - [ ] Resim yükleme
 - [ ] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [ ] Production için Docker ve deploy workflow'u
@@ -358,8 +358,6 @@ oluşuyor. E-posta bildirimleri kullanıcı açarsa geliyor.
   bilinmeyen ya da zorunlu olup eksik bir değişken varsa şablon kaydedilmiyor. Kullanıcının adı
   yoksa `{{name}}` yerine adresin `@` öncesi kullanılıyor; böylece hiçbir mail "Hello ," diye
   başlamıyor.
-
-🚧 **Yapım aşamasında:** aşağıdaki admin API'si. O gelene kadar sistem mailleri yerleşik metinleri kullanıyor.
 
 Admin API'si (`/api/v1/admin/emails`) şunları yapıyor:
 
