@@ -59,7 +59,7 @@ module, or delete it.
 - E-mail templates in the database, per language, editable from an admin API, with
   placeholder checks and a preview. System mails (confirmation, reset...) fall back to
   built-in texts.
-- Image uploads, re-encoded to WebP (max 5 MB, max 2048 px). 🚧
+- Image uploads, re-encoded to WebP (max 5 MB, max 2048 px).
 - Soft delete with a trash: deleted rows wait 30 days, then go for good. Works for every
   `ISoftDeletable` entity without per-entity code.
 - An example module, **Reminders**: paging and filtering, tags (many-to-many), soft delete
@@ -82,7 +82,7 @@ module, or delete it.
 - [x] Notifications: realtime, push, e-mail
 - [x] Reminders, the example module (with Settings, which turns e-mail notifications on)
 - [x] E-mail templates admin API
-- [ ] Image uploads
+- [x] Image uploads
 - [ ] CLI commands (`create-user`, `migrate`) and architecture tests
 - [ ] Docker for production and the deploy workflow
 - [ ] Rename script
@@ -315,8 +315,6 @@ translation, preview with sample values, and send to a few users or addresses.
 In development every mail lands in Mailpit.
 
 ## Uploads
-
-> 🚧 **In progress:** not in the current release yet. See the [Roadmap](#roadmap).
 
     POST /api/v1/uploads/image     multipart/form-data, field "file"   201 { url }
 

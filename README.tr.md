@@ -67,7 +67,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - Veritabanında, dile göre tutulan e-posta şablonları. Admin API'si üzerinden düzenleniyor;
   değişken kontrolü ve önizleme var. Sistem mailleri (onay, sıfırlama...) düzenlenmemişse
   koddaki yerleşik metinler kullanılıyor.
-- WebP'ye çevrilen resim yüklemeleri (en fazla 5 MB ve 2048 piksel). 🚧
+- WebP'ye çevrilen resim yüklemeleri (en fazla 5 MB ve 2048 piksel).
 - Çöp kutulu soft delete. Silinen kayıtlar 30 gün bekliyor, sonra kalıcı olarak siliniyor. Bu,
   `ISoftDeletable` uygulayan her entity için ek kod yazmadan çalışıyor.
 - Örnek modül, **Reminders**: sayfalama ve filtreleme, etiketler (çoka-çok), soft delete ve
@@ -91,7 +91,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Bildirimler: anlık, push, e-posta
 - [x] Reminders örnek modülü (e-posta bildirimlerini açan Settings ile birlikte)
 - [x] E-posta şablonları admin API'si
-- [ ] Resim yükleme
+- [x] Resim yükleme
 - [ ] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [ ] Production için Docker ve deploy workflow'u
 - [ ] Rename script'i
@@ -369,8 +369,6 @@ Admin API'si (`/api/v1/admin/emails`) şunları yapıyor:
 Geliştirme ortamında bütün mailler Mailpit'e düşüyor.
 
 ## Dosya yükleme
-
-> 🚧 **Yapım aşamasında:** henüz son sürümde yok. Bkz. [Yol haritası](#yol-haritası).
 
     POST /api/v1/uploads/image     multipart/form-data, alan adı "file"   201 { url }
 

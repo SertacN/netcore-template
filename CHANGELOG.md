@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- Image uploads (max 5 MB): decoded, turned upright, downsized to 2048 px and re-encoded
+  as WebP; a file that is not really an image is refused with `invalid_image`
+- Uploaded files live in one folder per user and are served at `/api/uploads/*`
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
@@ -38,6 +46,7 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.4.0]: https://github.com/SertacN/netcore-template/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/SertacN/netcore-template/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SertacN/netcore-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SertacN/netcore-template/releases/tag/v0.1.0
