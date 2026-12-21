@@ -76,7 +76,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 **Altyapı**
 
 - Katmanlı bir solution: Domain, Application, Infrastructure, Persistence ve API. Katmanlar
-  arasındaki bağımlılık kuralı mimari testlerle korunuyor. 🚧
+  arasındaki bağımlılık kuralı mimari testlerle korunuyor.
 - Kendi küçük mediator'ımız (`ISender`), FluentValidation, ve sabit kodlar taşıyan
   ProblemDetails hataları.
 - PostgreSQL üzerinde EF Core. Tekrar denenmesi gereken işler için Hangfire, zamanı gelen işler
@@ -92,7 +92,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Reminders örnek modülü (e-posta bildirimlerini açan Settings ile birlikte)
 - [x] E-posta şablonları admin API'si
 - [x] Resim yükleme
-- [ ] CLI komutları (`create-user`, `migrate`) ve mimari testler
+- [x] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [ ] Production için Docker ve deploy workflow'u
 - [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
 - [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
@@ -117,24 +117,24 @@ açabilirsin:
 | http://localhost:8025              | Mailpit: API'nin gönderdiği bütün mailler burada    |
 | http://localhost:5080/api/hangfire | Hangfire paneli (sadece admin'ler)                  |
 
-İlk admin'i oluştur (🚧 `create-user` komutu yapım aşamasında):
+İlk admin'i oluştur (şifreyi komut soruyor, en az 8 karakter):
 
-    dotnet run --project api/Presentation/App.API -- create-user admin@example.com Secret123 "Admin" "User"
+    dotnet run --project api/Presentation/App.API -- create-user admin@example.com "Admin" "User"
 
 `api/Presentation/App.API/App.API.http` dosyasında mobil akış ve token hırsızlığı testi için hazır
 istekler var. Rider ve JetBrains HTTP Client bunları tek tıkla çalıştırıyor.
 
 ## Komutlar
 
-| Komut                                                                                                                                                     | Ne yapar                                                    |
-|-----------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
-| `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | geliştirme için PostgreSQL ve Mailpit'i başlatır            |
-| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080) 🚧                   |
-| `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır 🚧                     |
-| `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                                |
-| `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler            |
-| `dotnet App.API.dll migrate`                                                                                                                              | migration'ları uygular (production'da, deploy sırasında) 🚧 |
-| `dotnet App.API.dll create-user <email> <şifre> <ad> <soyad> [admin\|user]`                                                                               | onaylı bir kullanıcı oluşturur 🚧                           |
+| Komut                                                                                                                                                     | Ne yapar                                                 |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | geliştirme için PostgreSQL ve Mailpit'i başlatır         |
+| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080) 🚧                |
+| `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır                     |
+| `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                             |
+| `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler         |
+| `dotnet App.API.dll migrate`                                                                                                                              | migration'ları uygular (production'da, deploy sırasında) |
+| `dotnet App.API.dll create-user <email> <ad> <soyad> [admin\|user]`                                                                                       | onaylı bir kullanıcı oluşturur                           |
 
 Rider kullanıyorsan bekleyen model değişikliği kontrolü paylaşılan bir run configuration olarak
 hazır: çalıştırma menüsünden **EF: pending model changes?** seçeneğini seç. Ayar `.run/`

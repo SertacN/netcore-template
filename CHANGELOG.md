@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- `create-user` command: creates a confirmed admin or user from the server; the password is
+  asked for without showing it, and follows the same rules as sign-up
+- `migrate` command: applies the migrations and exits, for use as a deploy step
+- Architecture tests: the layer rules, and "features never reach into each other", are
+  checked on every `dotnet test`
+
 ## [0.4.0] - 2026-12-19
 
 ### Added
@@ -46,6 +56,7 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.5.0]: https://github.com/SertacN/netcore-template/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/SertacN/netcore-template/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/SertacN/netcore-template/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SertacN/netcore-template/compare/v0.1.0...v0.2.0

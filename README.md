@@ -68,7 +68,7 @@ module, or delete it.
 **Plumbing**
 
 - Layered solution (Domain, Application, Infrastructure, Persistence, API) with the
-  dependency rule enforced by architecture tests. 🚧
+  dependency rule enforced by architecture tests.
 - A small in-house mediator (`ISender`), FluentValidation, ProblemDetails errors with stable
   codes.
 - EF Core on PostgreSQL, Hangfire for retried jobs, `BackgroundService` loops for due work.
@@ -83,7 +83,7 @@ module, or delete it.
 - [x] Reminders, the example module (with Settings, which turns e-mail notifications on)
 - [x] E-mail templates admin API
 - [x] Image uploads
-- [ ] CLI commands (`create-user`, `migrate`) and architecture tests
+- [x] CLI commands (`create-user`, `migrate`) and architecture tests
 - [ ] Docker for production and the deploy workflow
 - [ ] Integration tests on a real PostgreSQL (Testcontainers)
 - [ ] Notification inbox: list, unread count, mark as read
@@ -107,9 +107,9 @@ In Development, migrations are applied on startup. Then open:
 | http://localhost:8025              | Mailpit: every mail the API sends lands here |
 | http://localhost:5080/api/hangfire | Hangfire dashboard (admins only)             |
 
-Create the first admin (🚧 the `create-user` command is in progress):
+Create the first admin (it asks for the password, at least 8 characters):
 
-    dotnet run --project api/Presentation/App.API -- create-user admin@example.com Secret123 "Admin" "User"
+    dotnet run --project api/Presentation/App.API -- create-user admin@example.com "Admin" "User"
 
 `api/Presentation/App.API/App.API.http` holds ready-made requests for the mobile flow and the
 token theft check; Rider and the JetBrains HTTP Client run them with one click.
@@ -120,11 +120,11 @@ token theft check; Rider and the JetBrains HTTP Client run them with one click.
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL and Mailpit for development |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080 🚧            |
-| `dotnet test`                                                                                                                                               | builds and runs the architecture tests 🚧     |
+| `dotnet test`                                                                                                                                               | builds and runs the architecture tests        |
 | `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                               |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?          |
-| `dotnet App.API.dll migrate`                                                                                                                                | applies migrations (production, at deploy) 🚧 |
-| `dotnet App.API.dll create-user <email> <password> <name> <surname> [admin\|user]`                                                                          | creates a confirmed user 🚧                   |
+| `dotnet App.API.dll migrate`                                                                                                                                | applies migrations (production, at deploy)    |
+| `dotnet App.API.dll create-user <email> <name> <surname> [admin\|user]`                                                                                     | creates a confirmed user                      |
 
 Rider users get the pending-changes check as a shared run configuration: pick **EF: pending model changes?** in the run
 menu (it lives in `.run/`).
