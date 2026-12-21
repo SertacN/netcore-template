@@ -85,6 +85,9 @@ module, or delete it.
 - [x] Image uploads
 - [ ] CLI commands (`create-user`, `migrate`) and architecture tests
 - [ ] Docker for production and the deploy workflow
+- [ ] Integration tests on a real PostgreSQL (Testcontainers)
+- [ ] Notification inbox: list, unread count, mark as read
+- [ ] User management for admins: search, ban, change role
 - [ ] Rename script
 
 Released versions and their changes are on the Releases page.

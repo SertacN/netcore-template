@@ -94,6 +94,9 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Resim yükleme
 - [ ] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [ ] Production için Docker ve deploy workflow'u
+- [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
+- [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
+- [ ] Adminler için kullanıcı yönetimi: arama, engelleme, rol değiştirme
 - [ ] Rename script'i
 
 Yayınlanan sürümler ve değişiklikleri Releases sayfasında.
