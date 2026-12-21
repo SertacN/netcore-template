@@ -1,16 +1,17 @@
+using App.API.Cli;
 using App.API.Extensions;
 using App.Application;
 using App.Infrastructure;
 using App.Persistence;
 using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+// NEW: a CLI command's arguments are not configuration, so they are not passed on.
+var builder = WebApplication.CreateBuilder(CliCommands.IsCommand(args) ? Array.Empty<string>() : args);
 
 builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services));
 
-// Every layer registers its own services; this file only puts them together.
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
@@ -19,10 +20,13 @@ builder.Services
 
 var app = builder.Build();
 
-// Development only (see appsettings.Development.json). Production runs migrations
-// once, as a deploy step: `dotnet App.API.dll migrate` (chapter 12).
+// NEW: run the command and exit, without starting the web server.
+if (CliCommands.IsCommand(args))
+    return await CliCommands.RunAsync(app, args);
+
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await app.MigrateDatabaseAsync();
 
 app.UsePresentation();
 await app.RunAsync();
+return 0; // NEW
