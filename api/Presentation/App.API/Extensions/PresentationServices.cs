@@ -56,14 +56,22 @@ public static class PresentationServices
                 policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
         }));
 
-        // Behind Traefik the client IP arrives in X-Forwarded-For. The container is reachable
-        // only through the proxy, so the proxy is trusted.
-        services.Configure<ForwardedHeadersOptions>(o =>
+        // How many proxies stand in front of the API: 0 = none, 1 = Traefik, 2 = Cloudflare + Traefik.
+        // Each one adds an address to the END of X-Forwarded-For, so only that many are read, from the
+        // end; anything before them was written by the client. At 0 the headers are ignored.
+        // The known lists are cleared because the proxy's address in the Docker network can change:
+        // the API must not be reachable except through the proxy.
+        var proxyHops = configuration.GetValue<int>("Proxy:Hops");
+        if (proxyHops > 0)
         {
-            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-            o.KnownIPNetworks.Clear();
-            o.KnownProxies.Clear();
-        });
+            services.Configure<ForwardedHeadersOptions>(o =>
+            {
+                o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                o.ForwardLimit = proxyHops;
+                o.KnownIPNetworks.Clear();
+                o.KnownProxies.Clear();
+            });
+        }
 
         return services;
     }

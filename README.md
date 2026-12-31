@@ -352,7 +352,20 @@ Two tools, two jobs:
 | `guest`          | 10 / hour    | guest sessions                            |
 | `uploads`        | 60 / 15 min  | image uploads                             |
 
-Per client IP. Behind a proxy, the forwarded headers are trusted only from the known networks.
+Per client IP. `Proxy:Hops` says how many proxies stand in front of the API, so that it finds the
+real address in `X-Forwarded-For`:
+
+| Setup                               | `Proxy:Hops`  |
+|-------------------------------------|---------------|
+| No proxy                            | `0` (default) |
+| Traefik                             | `1`           |
+| Cloudflare (orange cloud) + Traefik | `2`           |
+
+At `0` the forwarded headers are ignored. With `2`, Traefik must also trust
+[Cloudflare's addresses](https://www.cloudflare.com/ips)
+(`--entryPoints.<name>.forwardedHeaders.trustedIPs=...`), or every client looks like Cloudflare.
+Never set it higher than the real number of proxies, and keep the API unreachable except through
+them: otherwise clients can fake their address.
 
 ## Production
 

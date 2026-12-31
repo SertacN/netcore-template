@@ -414,8 +414,20 @@ saklanıyor.
 | `guest`          | saatte 10       | misafir oturumları                                  |
 | `uploads`        | 15 dakikada 60  | resim yükleme                                       |
 
-Sınırlar istemcinin IP adresine göre uygulanıyor. Bir proxy arkasında `X-Forwarded-*`
-başlıklarına sadece bilinen ağlardan gelirse güveniliyor.
+Sınırlar istemcinin IP adresine göre uygulanıyor. `Proxy:Hops`, API'nin önünde kaç proxy olduğunu
+söylüyor; gerçek adres `X-Forwarded-For` içinden buna göre bulunuyor:
+
+| Kurulum                              | `Proxy:Hops`     |
+|--------------------------------------|------------------|
+| Proxy yok                            | `0` (varsayılan) |
+| Traefik                              | `1`              |
+| Cloudflare (turuncu bulut) + Traefik | `2`              |
+
+`0` iken bu başlıklar yok sayılıyor. `2` kullanıyorsan Traefik'in de
+[Cloudflare adreslerine](https://www.cloudflare.com/ips) güvenmesi gerekiyor
+(`--entryPoints.<ad>.forwardedHeaders.trustedIPs=...`), yoksa her istemci Cloudflare gibi görünür.
+Değeri gerçek proxy sayısından büyük yapma ve API'ye yalnızca proxy üzerinden erişilebilsin. Aksi
+hâlde istemciler IP adreslerini uydurabilir.
 
 ## Production
 
