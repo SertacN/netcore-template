@@ -1,0 +1,111 @@
+# Production. TLS is handled by a Traefik instance already running on the server, owning
+# the external "traefik-net" network: this file does NOT start Traefik.
+# Entrypoint "https" and cert resolver "letsencrypt": rename them if yours differ.
+
+# Docker's default log driver never rotates: cap it at about 30 MB per service.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+name: app
+
+services:
+  api:
+    container_name: app_api
+    build:
+      context: .
+      dockerfile: api/Presentation/App.API/Dockerfile
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
+      Jwt__AccessSecret: ${JWT_ACCESS_SECRET}
+      Jwt__RefreshSecret: ${JWT_REFRESH_SECRET}
+      Cors__AllowedOrigins: ${CORS_ORIGINS:-}
+      Proxy__Hops: ${PROXY_HOPS:-1}
+      Storage__UploadDir: /app/uploads
+      Frontend__BaseUrl: ${FRONTEND_URL}
+      Email__Host: ${SMTP_HOST}
+      Email__Port: ${SMTP_PORT:-587}
+      Email__Username: ${SMTP_USER:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      Email__From: ${MAIL_FROM}
+      ExternalAuth__GoogleClientIds: ${GOOGLE_CLIENT_IDS:-}
+      ExternalAuth__AppleClientIds: ${APPLE_CLIENT_IDS:-}
+      Push__FcmServiceAccountFile: ${FCM_SERVICE_ACCOUNT_FILE:-}
+      Push__ExpoEnabled: ${PUSH_EXPO_ENABLED:-false}
+    volumes:
+      - uploads:/app/uploads
+      - logs:/app/logs
+      # FCM: uncomment and set FCM_SERVICE_ACCOUNT_FILE=/run/secrets/firebase.json in .env
+      # - ./secrets/firebase.json:/run/secrets/firebase.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - traefik-net
+      - internal
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-net
+      # Everything under /api (hub, uploads, hangfire included) goes to the API.
+      # Anything else falls through to the web service (lower priority).
+      - traefik.http.routers.app-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)
+      - traefik.http.routers.app-api.priority=100
+      - traefik.http.routers.app-api.entrypoints=https
+      - traefik.http.routers.app-api.tls=true
+      - traefik.http.routers.app-api.tls.certresolver=letsencrypt
+      - traefik.http.services.app-api.loadbalancer.server.port=8080
+  
+  # Uncomment once web/ has its own Dockerfile (see web/README.md).
+  # No env vars with secrets on purpose: the frontend must never see them.
+  # web:
+  #   container_name: app_web
+  #   build: { context: ./web }
+  #   restart: unless-stopped
+  #   logging: *default-logging
+  #   networks: [traefik-net]
+  #   labels:
+  #     - traefik.enable=true
+  #     - traefik.docker.network=traefik-net
+  #     - traefik.http.routers.app-web.rule=Host(`${DOMAIN}`)
+  #     - traefik.http.routers.app-web.priority=1
+  #     - traefik.http.routers.app-web.entrypoints=https
+  #     - traefik.http.routers.app-web.tls=true
+  #     - traefik.http.routers.app-web.tls.certresolver=letsencrypt
+  #     - traefik.http.services.app-web.loadbalancer.server.port=3000
+  
+  postgres:
+    container_name: app_db
+    image: postgres:18-alpine   # the same major version as development
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Internal network only: unreachable from Traefik and from the outside world.
+    networks:
+      - internal
+    volumes:
+      - pgdata:/var/lib/postgresql   # 18+: the parent folder, not .../data
+
+networks:
+  traefik-net:
+    external: true
+  internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
+  uploads:
+  logs:

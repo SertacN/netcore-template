@@ -1,0 +1,13 @@
+**/bin
+**/obj
+**/.vs
+**/.idea
+**/logs
+**/node_modules
+.git
+.github
+uploads
+web
+.env
+.env.*
+!.env.example

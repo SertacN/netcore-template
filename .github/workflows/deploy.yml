@@ -1,0 +1,37 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [ main ]
+
+# One deploy at a time: a push during a deploy waits instead of cancelling it halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Skipped until the DEPLOY_PATH variable is set, so a fresh copy of the template
+    # never fails on push for want of a server.
+    if: ${{ vars.DEPLOY_PATH != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_PATH
+          script: |
+            set -e
+            cd "$DEPLOY_PATH"
+            git pull
+            docker compose up -d --build --remove-orphans
+            # Migrations run once, here, as a deploy step, never at container start.
+            docker compose exec -T api dotnet App.API.dll migrate
+            # Old images and week-old build cache would otherwise fill the disk.
+            docker image prune -f
+            docker builder prune -f --filter until=168h
