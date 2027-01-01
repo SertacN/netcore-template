@@ -83,7 +83,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
   için `BackgroundService` döngüleri.
 - Endpoint gruplarına göre rate limiting, Serilog, OpenAPI + Scalar ve health check'ler.
 - Docker Compose dosyaları: geliştirme için (PostgreSQL + Mailpit) ve Traefik arkasında
-  production için. Bir de GitHub Actions deploy workflow'u var. 🚧 (production ve deploy)
+  production için. Bir de GitHub Actions deploy workflow'u var.
 
 ## Yol haritası
 
@@ -93,7 +93,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] E-posta şablonları admin API'si
 - [x] Resim yükleme
 - [x] CLI komutları (`create-user`, `migrate`) ve mimari testler
-- [ ] Production için Docker ve deploy workflow'u
+- [x] Production için Docker ve deploy workflow'u
 - [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
 - [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
 - [ ] Adminler için kullanıcı yönetimi: arama, engelleme, rol değiştirme
@@ -129,7 +129,7 @@ istekler var. Rider ve JetBrains HTTP Client bunları tek tıkla çalıştırıy
 | Komut                                                                                                                                                     | Ne yapar                                                 |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | geliştirme için PostgreSQL ve Mailpit'i başlatır         |
-| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080) 🚧                |
+| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080)                   |
 | `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır                     |
 | `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                             |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler         |
@@ -430,8 +430,6 @@ Değeri gerçek proxy sayısından büyük yapma ve API'ye yalnızca proxy üzer
 hâlde istemciler IP adreslerini uydurabilir.
 
 ## Production
-
-> 🚧 **Yapım aşamasında:** henüz son sürümde yok. Bkz. [Yol haritası](#yol-haritası).
 
 Sunucuda `traefik-net` adlı harici ağa sahip çalışan bir Traefik olduğu varsayılıyor.
 

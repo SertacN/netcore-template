@@ -74,7 +74,7 @@ module, or delete it.
 - EF Core on PostgreSQL, Hangfire for retried jobs, `BackgroundService` loops for due work.
 - Rate limiting per endpoint group, Serilog, OpenAPI + Scalar, health checks.
 - Docker Compose for development (PostgreSQL + Mailpit) and for production behind Traefik,
-  plus a GitHub Actions deploy workflow. 🚧 (production and deploy)
+  plus a GitHub Actions deploy workflow.
 
 ## Roadmap
 
@@ -84,7 +84,7 @@ module, or delete it.
 - [x] E-mail templates admin API
 - [x] Image uploads
 - [x] CLI commands (`create-user`, `migrate`) and architecture tests
-- [ ] Docker for production and the deploy workflow
+- [x] Docker for production and the deploy workflow
 - [ ] Integration tests on a real PostgreSQL (Testcontainers)
 - [ ] Notification inbox: list, unread count, mark as read
 - [ ] User management for admins: search, ban, change role
@@ -119,7 +119,7 @@ token theft check; Rider and the JetBrains HTTP Client run them with one click.
 | Command                                                                                                                                                     | What it does                                  |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL and Mailpit for development |
-| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080 🚧            |
+| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080               |
 | `dotnet test`                                                                                                                                               | builds and runs the architecture tests        |
 | `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                               |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?          |
@@ -368,8 +368,6 @@ Never set it higher than the real number of proxies, and keep the API unreachabl
 them: otherwise clients can fake their address.
 
 ## Production
-
-> 🚧 **In progress:** not in the current release yet. See the [Roadmap](#roadmap).
 
 Assumes a Traefik instance on the server owning the external `traefik-net` network.
 

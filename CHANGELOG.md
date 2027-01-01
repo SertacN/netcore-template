@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- Production Docker image: multi-stage build, runs as a non-root user, native files only
+  for the image's own CPU
+- Production compose behind an existing Traefik: PostgreSQL on an internal network only,
+  uploads and logs on volumes, secrets in a server-side `.env`
+- The development compose can run the API in Docker too (`--profile full`, port 8080)
+- GitHub Actions: tests on every push and pull request; a deploy over SSH on every push to
+  `main` (pull, build, migrate), off until `DEPLOY_PATH` is set
+
+### Changed
+
+- The client IP behind proxies comes from `Proxy:Hops`, the number of proxies in front of the
+  API (0 = none, 1 = Traefik, 2 = Cloudflare + Traefik). Before, forwarded headers were
+  trusted from anyone; now they are ignored unless it is set
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
@@ -56,6 +74,7 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.6.0]: https://github.com/SertacN/netcore-template/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/SertacN/netcore-template/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/SertacN/netcore-template/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/SertacN/netcore-template/compare/v0.2.0...v0.3.0
