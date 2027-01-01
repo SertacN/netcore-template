@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2027-01-02
+
+### Added
+
+- Redis behind HybridCache: e-mail template lookups are cached in memory and in Redis, and
+  dropped by tag when a template is saved or deleted. Without a Redis connection string the
+  cache stays in memory only
+- OpenTelemetry: traces (requests, SQL, outgoing HTTP), metrics (requests, runtime, database,
+  the app's own counters in `AppMetrics`) and Serilog logs over OTLP; off when
+  `OpenTelemetry:Endpoint` is empty
+- Development monitoring: `--profile observability` starts Grafana with Prometheus, Loki and
+  Tempo in one container at http://localhost:3001, with a ready-made dashboard
+- Production: `scripts/compose.sh` joins the server's shared monitoring stack when its
+  `monitoring-net` network exists (`docker-compose.monitoring.yml`); `SERVICE_NAME` names the
+  app in Grafana. Without the stack the API runs as before
+- Redis in the production compose: no disk, 128 MB, least recently used keys go first
+
+### Changed
+
+- Error responses carry the request's real trace id as `traceId`, the one in the logs and in
+  Tempo. Before, it was ASP.NET Core's request id, or its longer W3C form on some responses
+- The deploy workflow runs `sh scripts/compose.sh` instead of `docker compose`
+
 ## [0.6.0] - 2026-12-31
 
 ### Added
@@ -74,6 +97,7 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.7.0]: https://github.com/SertacN/netcore-template/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/SertacN/netcore-template/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/SertacN/netcore-template/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/SertacN/netcore-template/compare/v0.3.0...v0.4.0

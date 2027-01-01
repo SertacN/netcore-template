@@ -78,7 +78,7 @@ module, or delete it.
   plus a GitHub Actions deploy workflow.
 - Redis behind HybridCache (e-mail templates are cached), and OpenTelemetry: traces, metrics
   and logs. When the server runs a shared monitoring stack (Grafana, Prometheus, Loki, Tempo),
-  the deploy joins it by itself; without one the API runs as before. 🚧
+  the deploy joins it by itself; without one the API runs as before.
 
 ## Roadmap
 
@@ -89,7 +89,7 @@ module, or delete it.
 - [x] Image uploads
 - [x] CLI commands (`create-user`, `migrate`) and architecture tests
 - [x] Docker for production and the deploy workflow
-- [ ] Redis cache and monitoring: OpenTelemetry to Grafana, Prometheus, Loki and Tempo
+- [x] Redis cache and monitoring: OpenTelemetry to Grafana, Prometheus, Loki and Tempo
 - [ ] Integration tests on a real PostgreSQL (Testcontainers)
 - [ ] Notification inbox: list, unread count, mark as read
 - [ ] User management for admins: search, ban, change role
@@ -125,7 +125,7 @@ token theft check; Rider and the JetBrains HTTP Client run them with one click.
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL, Redis and Mailpit       |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080            |
-| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                    | Grafana on :3001: traces, metrics, logs 🚧 |
+| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                    | Grafana on :3001: traces, metrics, logs    |
 | `dotnet test`                                                                                                                                               | builds and runs the architecture tests     |
 | `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                            |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?       |
@@ -382,7 +382,7 @@ Assumes a Traefik instance on the server owning the external `traefik-net` netwo
     sh scripts/compose.sh exec api dotnet App.API.dll migrate
 
 `scripts/compose.sh` is `docker compose` plus one check: it joins the server's monitoring stack
-when there is one (see [Monitoring](#monitoring)). 🚧
+when there is one (see [Monitoring](#monitoring)).
 
 `.github/workflows/deploy.yml` does this on every push to `main` once the `DEPLOY_PATH`
 variable and the `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secrets are set.
@@ -394,8 +394,6 @@ variable and the `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secrets are set.
 - Keep the runtime patched: rebuild the images when a .NET security release comes out.
 
 ## Monitoring
-
-> 🚧 **In progress:** not in the current release yet. See the [Roadmap](#roadmap).
 
 The API sends traces, metrics and logs over OpenTelemetry (OTLP) to the address in
 `OpenTelemetry:Endpoint`. Empty: nothing is sent. Error responses carry the request's trace id

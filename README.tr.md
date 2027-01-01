@@ -87,7 +87,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
   production için. Bir de GitHub Actions deploy workflow'u var.
 - HybridCache arkasında Redis (e-posta şablonları önbellekte) ve OpenTelemetry: trace'ler,
   metrikler ve loglar. Sunucuda ortak bir izleme seti (Grafana, Prometheus, Loki, Tempo)
-  varsa deploy ona kendiliğinden bağlanıyor; yoksa API eskisi gibi çalışıyor. 🚧
+  varsa deploy ona kendiliğinden bağlanıyor; yoksa API eskisi gibi çalışıyor.
 
 ## Yol haritası
 
@@ -98,7 +98,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Resim yükleme
 - [x] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [x] Production için Docker ve deploy workflow'u
-- [ ] Redis önbelleği ve izleme: OpenTelemetry ile Grafana, Prometheus, Loki ve Tempo
+- [x] Redis önbelleği ve izleme: OpenTelemetry ile Grafana, Prometheus, Loki ve Tempo
 - [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
 - [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
 - [ ] Adminler için kullanıcı yönetimi: arama, engelleme, rol değiştirme
@@ -135,7 +135,7 @@ istekler var. Rider ve JetBrains HTTP Client bunları tek tıkla çalıştırıy
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | PostgreSQL, Redis ve Mailpit'i başlatır                  |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080)                   |
-| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                  | Grafana (:3001): trace, metric ve loglar 🚧              |
+| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                  | Grafana (:3001): trace, metric ve loglar                 |
 | `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır                     |
 | `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                             |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler         |
@@ -444,7 +444,7 @@ Sunucuda `traefik-net` adlı harici ağa sahip çalışan bir Traefik olduğu va
     sh scripts/compose.sh exec api dotnet App.API.dll migrate
 
 `scripts/compose.sh`, `docker compose`'un üstüne tek bir kontrol ekliyor: sunucuda bir izleme seti
-varsa ona bağlanıyor (bkz. [İzleme](#izleme)). 🚧
+varsa ona bağlanıyor (bkz. [İzleme](#izleme)).
 
 `.github/workflows/deploy.yml`, `main`'e yapılan her push'ta bunu kendisi yapıyor. Bunun için
 `DEPLOY_PATH` değişkeninin ve `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secret'larının tanımlanması
@@ -458,8 +458,6 @@ gerekiyor.
 - Runtime'ı güncel tut: bir .NET güvenlik güncellemesi çıktığında imajları yeniden build et.
 
 ## İzleme
-
-> 🚧 **Yapım aşamasında:** henüz son sürümde yok. Bkz. [Yol haritası](#yol-haritası).
 
 API trace, metric ve loglarını OpenTelemetry (OTLP) ile `OpenTelemetry:Endpoint`'teki adrese
 gönderiyor. Adres boşsa hiçbir şey gönderilmiyor. Hata cevaplarındaki `traceId`, isteğin trace
