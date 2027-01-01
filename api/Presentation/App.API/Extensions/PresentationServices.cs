@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using App.API.Auth;
@@ -29,7 +30,10 @@ public static class PresentationServices
                 ? "validation_error"
                 : DefaultCode(context.ProblemDetails.Status);
             context.ProblemDetails.Extensions.TryAdd("code", code);
-            context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
+            // The request's trace id, the same one the logs and Tempo carry: search it to find the request.
+            // Set, not TryAdd: ASP.NET Core adds its own longer form ("00-<trace id>-<span id>-01") first.
+            context.ProblemDetails.Extensions["traceId"] =
+                Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
 

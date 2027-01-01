@@ -10,7 +10,10 @@ var builder = WebApplication.CreateBuilder(CliCommands.IsCommand(args) ? Array.E
 
 builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
-    .ReadFrom.Services(services));
+    .ReadFrom.Services(services)
+    .WriteToOpenTelemetry(builder));
+
+builder.AddObservability();
 
 builder.Services
     .AddApplication()

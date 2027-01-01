@@ -1,5 +1,6 @@
 using App.Application.Common.Abstractions;
 using App.Application.Common.Messaging;
+using App.Application.Common.Observability;
 using App.Application.Features.Reminders.Jobs;
 
 namespace App.Application.Features.Reminders.Commands;
@@ -19,6 +20,7 @@ internal sealed class DispatchDueRemindersHandler(IReminderRepository reminders,
         foreach (var reminder in due)
             jobs.Enqueue<ReminderDueJob, ReminderDuePayload>(new(reminder.UserId, reminder.Id));
 
+        AppMetrics.RemindersDispatched.Add(due.Count);
         return due.Count;
     }
 }

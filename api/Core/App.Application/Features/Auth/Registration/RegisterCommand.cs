@@ -1,6 +1,7 @@
 using App.Application.Common.Abstractions;
 using App.Application.Common.Exceptions;
 using App.Application.Common.Messaging;
+using App.Application.Common.Observability;
 using App.Application.Features.Auth.Emails;
 using App.Domain.Users;
 using FluentValidation;
@@ -72,6 +73,7 @@ internal sealed class RegisterHandler(
 
         await unitOfWork.SaveChangesAsync(ct);
         mail.Send(user.Id, AccountEmail.Verification);
+        AppMetrics.SignUps.Add(1);
         return Unit.Value;
     }
 
