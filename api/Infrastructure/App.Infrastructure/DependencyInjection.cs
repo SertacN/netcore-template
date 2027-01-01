@@ -8,6 +8,7 @@ using App.Infrastructure.Push;
 using App.Infrastructure.Storage;
 using Hangfire;
 using Hangfire.PostgreSql;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -50,6 +51,7 @@ public static class DependencyInjection
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IFrontendLinks, FrontendLinks>();
         AddPush(services, configuration);
+        AddCache(services, configuration);
 
         // Background jobs live in the same PostgreSQL. Hangfire creates its own "hangfire" schema.
         var connectionString = configuration.GetConnectionString("Database");
@@ -63,6 +65,22 @@ public static class DependencyInjection
         services.AddScoped<IJobQueue, HangfireJobQueue>();
 
         return services;
+    }
+
+    // HybridCache: a fast copy in this process's memory, a shared one in Redis. Redis keeps entries
+    // across restarts and lets every API instance see them. No Redis configured (development without
+    // it, tests): memory only, everything else works the same.
+    private static void AddCache(IServiceCollection services, IConfiguration configuration)
+    {
+        var redis = configuration.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redis))
+            services.AddStackExchangeRedisCache(o => o.Configuration = redis);
+
+        services.AddHybridCache(o => o.DefaultEntryOptions = new HybridCacheEntryOptions
+        {
+            Expiration = TimeSpan.FromHours(1), // Redis
+            LocalCacheExpiration = TimeSpan.FromMinutes(5), // this process
+        });
     }
 
     // Only the configured push services are registered. PushGateway receives all of them.

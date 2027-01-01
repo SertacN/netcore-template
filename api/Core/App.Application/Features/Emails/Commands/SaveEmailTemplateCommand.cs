@@ -4,6 +4,7 @@ using App.Application.Common.Languages;
 using App.Application.Common.Messaging;
 using App.Domain.Emails;
 using FluentValidation;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace App.Application.Features.Emails.Commands;
 
@@ -27,7 +28,10 @@ internal sealed class SaveEmailTemplateValidator : AbstractValidator<SaveEmailTe
     }
 }
 
-internal sealed class SaveEmailTemplateHandler(IEmailTemplateRepository templates, IUnitOfWork unitOfWork)
+internal sealed class SaveEmailTemplateHandler(
+    IEmailTemplateRepository templates,
+    IUnitOfWork unitOfWork,
+    HybridCache cache)
     : IRequestHandler<SaveEmailTemplateCommand, EmailTemplateDto>
 {
     public async Task<EmailTemplateDto> Handle(SaveEmailTemplateCommand request, CancellationToken ct)
@@ -51,6 +55,7 @@ internal sealed class SaveEmailTemplateHandler(IEmailTemplateRepository template
             other.Name = name;
 
         await unitOfWork.SaveChangesAsync(ct);
+        await cache.RemoveByTagAsync(EmailTemplateCache.Tag, ct); // the next mail reads the new text
         return EmailTemplateDto.From(row);
     }
 }
