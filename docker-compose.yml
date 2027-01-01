@@ -1,6 +1,8 @@
 # Production. TLS is handled by a Traefik instance already running on the server, owning
 # the external "traefik-net" network: this file does NOT start Traefik.
 # Entrypoint "https" and cert resolver "letsencrypt": rename them if yours differ.
+# Start it with scripts/compose.sh, not docker compose: when the server's monitoring stack is up,
+# the script adds docker-compose.monitoring.yml and the API sends it traces, metrics and logs.
 
 # Docker's default log driver never rotates: cap it at about 30 MB per service.
 x-logging: &default-logging
@@ -24,6 +26,7 @@ services:
       ConnectionStrings__Database: Host=postgres;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
       Jwt__AccessSecret: ${JWT_ACCESS_SECRET}
       Jwt__RefreshSecret: ${JWT_REFRESH_SECRET}
+      ConnectionStrings__Redis: redis:6379
       Cors__AllowedOrigins: ${CORS_ORIGINS:-}
       Proxy__Hops: ${PROXY_HOPS:-1}
       Storage__UploadDir: /app/uploads
@@ -45,6 +48,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
     networks:
       - traefik-net
       - internal
@@ -97,6 +102,18 @@ services:
       - internal
     volumes:
       - pgdata:/var/lib/postgresql   # 18+: the parent folder, not .../data
+  
+  # A cache, not a database: nothing is written to disk, and when it is full the least recently
+  # used keys go. Losing it costs a few slower requests, never data.
+  redis:
+    container_name: app_redis
+    image: redis:8.8-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    command: [ "redis-server", "--save", "", "--appendonly", "no",
+               "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru" ]
+    networks:
+      - internal
 
 networks:
   traefik-net:

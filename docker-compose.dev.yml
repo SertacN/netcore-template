@@ -2,6 +2,8 @@
 #   docker compose -f docker-compose.dev.yml up -d
 # Optional, production-like: the API in Docker too (port 8080).
 #   docker compose -f docker-compose.dev.yml --profile full up --build
+# Optional: traces, metrics and logs in Grafana at http://localhost:3001 (dashboard: Apps -> App overview).
+#   docker compose -f docker-compose.dev.yml --profile observability up -d
 name: netcore-app-dev
 
 services:
@@ -30,6 +32,29 @@ services:
       - "1025:1025"   # SMTP
       - "8025:8025"   # web inbox
   
+  redis:
+    image: redis:8.8-alpine
+    container_name: netcore_redis_dev
+    ports:
+      - "6379:6379"
+  
+  # Collector, Prometheus, Loki, Tempo and Grafana in one container: development only. The API
+  # sends to localhost:4317 by itself. Production: a shared stack per server, see README.
+  lgtm:
+    profiles: [ observability ]
+    image: grafana/otel-lgtm:0.44.0
+    container_name: netcore_lgtm_dev
+    ports:
+      - "3001:3000"   # Grafana (3000 is the frontend's)
+      - "4317:4317"   # OTLP gRPC: where the API sends
+      - "4318:4318"   # OTLP HTTP
+    volumes:
+      - lgtm_dev:/data
+      - ./observability/app-overview.json:/otel-lgtm/dashboards/app-overview.json:ro
+    configs:
+      - source: grafana_dashboards
+        target: /otel-lgtm/grafana/conf/provisioning/dashboards/app.yaml
+  
   api:
     profiles: [ full ]
     container_name: netcore_api_dev
@@ -41,11 +66,29 @@ services:
       ConnectionStrings__Database: Host=postgres;Port=5432;Database=app;Username=app;Password=app
       Storage__UploadDir: /app/uploads
       Email__Host: mailpit   # inside Docker, "localhost" is the container itself
+      ConnectionStrings__Redis: redis:6379
+      # The monitoring stack's collector, published on your machine's port 4317.
+      OpenTelemetry__Endpoint: http://host.docker.internal:4317
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux; Docker Desktop knows it already
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
 
+# Tells the Grafana in "lgtm" to load observability/app-overview.json into an "Apps" folder.
+configs:
+  grafana_dashboards:
+    content: |
+      apiVersion: 1
+      providers:
+        - name: app
+          folder: Apps
+          type: file
+          options:
+            path: /otel-lgtm/dashboards
+
 volumes:
   pgdata_dev:
+  lgtm_dev:

@@ -30,6 +30,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [Arka plan işleri](#arka-plan-işleri)
 - [Rate limit'ler](#rate-limitler)
 - [Production](#production)
+- [İzleme](#izleme)
 - [Yeni modül eklemek](#yeni-modül-eklemek)
 - [Kendine uyarla](#kendine-uyarla)
 - [Lisans](#lisans)
@@ -84,6 +85,9 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - Endpoint gruplarına göre rate limiting, Serilog, OpenAPI + Scalar ve health check'ler.
 - Docker Compose dosyaları: geliştirme için (PostgreSQL + Mailpit) ve Traefik arkasında
   production için. Bir de GitHub Actions deploy workflow'u var.
+- HybridCache arkasında Redis (e-posta şablonları önbellekte) ve OpenTelemetry: trace'ler,
+  metrikler ve loglar. Sunucuda ortak bir izleme seti (Grafana, Prometheus, Loki, Tempo)
+  varsa deploy ona kendiliğinden bağlanıyor; yoksa API eskisi gibi çalışıyor. 🚧
 
 ## Yol haritası
 
@@ -94,6 +98,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] Resim yükleme
 - [x] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [x] Production için Docker ve deploy workflow'u
+- [ ] Redis önbelleği ve izleme: OpenTelemetry ile Grafana, Prometheus, Loki ve Tempo
 - [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
 - [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
 - [ ] Adminler için kullanıcı yönetimi: arama, engelleme, rol değiştirme
@@ -105,7 +110,7 @@ Yayınlanan sürümler ve değişiklikleri Releases sayfasında.
 
 Gerekenler: .NET 11 SDK (11.0.101 ya da daha yenisi) ve Docker.
 
-    docker compose -f docker-compose.dev.yml up -d     # PostgreSQL ve Mailpit
+    docker compose -f docker-compose.dev.yml up -d     # PostgreSQL, Redis ve Mailpit
     dotnet run --project api/Presentation/App.API      # ya da IDE'de F5
 
 Development ortamında migration'lar uygulama açılırken otomatik uygulanıyor. Sonra şu adresleri
@@ -128,8 +133,9 @@ istekler var. Rider ve JetBrains HTTP Client bunları tek tıkla çalıştırıy
 
 | Komut                                                                                                                                                     | Ne yapar                                                 |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
-| `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | geliştirme için PostgreSQL ve Mailpit'i başlatır         |
+| `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | PostgreSQL, Redis ve Mailpit'i başlatır                  |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080)                   |
+| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                  | Grafana (:3001): trace, metric ve loglar 🚧              |
 | `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır                     |
 | `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                             |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler         |
@@ -433,18 +439,65 @@ hâlde istemciler IP adreslerini uydurabilir.
 
 Sunucuda `traefik-net` adlı harici ağa sahip çalışan bir Traefik olduğu varsayılıyor.
 
-    cp .env.example .env    # DOMAIN, DB_*, JWT_*, SMTP_*, ExternalAuth -> gerçek değerler
-    docker compose up -d --build
-    docker compose exec api dotnet App.API.dll migrate
+    cp .env.example .env    # DOMAIN, SERVICE_NAME, DB_*, JWT_*, SMTP_*, ExternalAuth -> gerçek değerler
+    sh scripts/compose.sh up -d --build
+    sh scripts/compose.sh exec api dotnet App.API.dll migrate
+
+`scripts/compose.sh`, `docker compose`'un üstüne tek bir kontrol ekliyor: sunucuda bir izleme seti
+varsa ona bağlanıyor (bkz. [İzleme](#izleme)). 🚧
 
 `.github/workflows/deploy.yml`, `main`'e yapılan her push'ta bunu kendisi yapıyor. Bunun için
 `DEPLOY_PATH` değişkeninin ve `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secret'larının tanımlanması
 gerekiyor.
 
 - Migration'lar deploy sırasında `migrate` komutuyla uygulanıyor, uygulama açılırken asla.
+- Redis yalnızca önbellek: diske yazmıyor, 128 MB ile sınırlı, dolunca en uzun süredir
+  okunmayan anahtarlar siliniyor. Kaybolursa veri kaybı olmaz.
 - Veritabanının yanında `uploads` volume'unu da yedekle. Yüklenen dosyalar veritabanı yedeğinde
   yok.
 - Runtime'ı güncel tut: bir .NET güvenlik güncellemesi çıktığında imajları yeniden build et.
+
+## İzleme
+
+> 🚧 **Yapım aşamasında:** henüz son sürümde yok. Bkz. [Yol haritası](#yol-haritası).
+
+API trace, metric ve loglarını OpenTelemetry (OTLP) ile `OpenTelemetry:Endpoint`'teki adrese
+gönderiyor. Adres boşsa hiçbir şey gönderilmiyor. Hata cevaplarındaki `traceId`, isteğin trace
+id'si: Grafana'ya yapıştırınca o isteğin trace'i ve logları açılıyor.
+
+**Geliştirme.** Grafana, Prometheus, Loki, Tempo ve bir collector tek konteynerde:
+
+    docker compose -f docker-compose.dev.yml --profile observability up -d
+
+Grafana: <http://localhost:3001>, pano **Apps → App overview**. API hem IDE'den hem
+`--profile full` ile çalışırken `localhost:4317`'ye kendiliğinden gönderiyor.
+
+**Production.** Sunucu başına bir izleme seti; Traefik gibi, sunucudaki bütün uygulamalar onu
+paylaşıyor. Bu reponun parçası değil: sunucu başına bir kez kurulur, ilk deploy'dan önce ya da
+sonra.
+
+API setten şunları bekliyor:
+
+|                               |                                                                                                                |
+|-------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Docker ağı                    | `monitoring-net`, seti kurunca oluşur                                                                          |
+| Collector                     | `otel-collector` adıyla, 4317 portunda OTLP gRPC                                                               |
+| Depolar                       | collector'ın arkasında trace, metric (`--web.enable-otlp-receiver` ile Prometheus) ve log depoları             |
+| Grafana veri kaynağı uid'leri | [`observability/app-overview.json`](observability/app-overview.json) panosu için `prometheus`, `loki`, `tempo` |
+
+Sonra sunucudaki her uygulama için:
+
+1. `.env`'de ona kendi adını ver: `SERVICE_NAME=shop`. Aynı adı taşıyan iki uygulama Grafana'da
+   tek uygulama gibi görünür.
+2. Deploy et ya da uygulamanın klasöründe `sh scripts/compose.sh up -d` çalıştır. Script
+   `monitoring-net`'i görüyor, [`docker-compose.monitoring.yml`](docker-compose.monitoring.yml)'i
+   ekliyor ve API ağa katılıyor.
+3. Bir iki dakika içinde uygulama Grafana'daki `service` listesinde görünür.
+
+Set yoksa deploy logunda `no monitoring-net network` yazıyor ve API eskisi gibi çalışıyor.
+Dışarıya yalnızca Grafana'yı aç (Traefik üzerinden, girişli); depoların ve collector'ın port
+açmasına gerek yok. Loglar ayrıca `logs/` klasörüne de yazılmaya devam ediyor, set çalışmazken
+bir şey kaybolmuyor.
 
 ## Yeni modül eklemek
 

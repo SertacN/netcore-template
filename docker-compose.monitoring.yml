@@ -1,0 +1,13 @@
+# Added by scripts/compose.sh when the server's monitoring stack is up (its "monitoring-net"
+# network exists): the API joins that network and sends its traces, metrics and logs there.
+services:
+  api:
+    environment:
+      OpenTelemetry__Endpoint: http://otel-collector:4317
+      OpenTelemetry__ServiceName: ${SERVICE_NAME:-app}
+    networks:
+      - monitoring-net
+
+networks:
+  monitoring-net:
+    external: true

@@ -29,9 +29,9 @@ jobs:
             set -e
             cd "$DEPLOY_PATH"
             git pull
-            docker compose up -d --build --remove-orphans
+            sh scripts/compose.sh up -d --build --remove-orphans
             # Migrations run once, here, as a deploy step, never at container start.
-            docker compose exec -T api dotnet App.API.dll migrate
+            sh scripts/compose.sh exec -T api dotnet App.API.dll migrate
             # Old images and week-old build cache would otherwise fill the disk.
             docker image prune -f
             docker builder prune -f --filter until=168h

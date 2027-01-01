@@ -30,6 +30,7 @@ module, or delete it.
 - [Background work](#background-work)
 - [Rate limits](#rate-limits)
 - [Production](#production)
+- [Monitoring](#monitoring)
 - [Adding a module](#adding-a-module)
 - [Make it yours](#make-it-yours)
 - [License](#license)
@@ -75,6 +76,9 @@ module, or delete it.
 - Rate limiting per endpoint group, Serilog, OpenAPI + Scalar, health checks.
 - Docker Compose for development (PostgreSQL + Mailpit) and for production behind Traefik,
   plus a GitHub Actions deploy workflow.
+- Redis behind HybridCache (e-mail templates are cached), and OpenTelemetry: traces, metrics
+  and logs. When the server runs a shared monitoring stack (Grafana, Prometheus, Loki, Tempo),
+  the deploy joins it by itself; without one the API runs as before. 🚧
 
 ## Roadmap
 
@@ -85,6 +89,7 @@ module, or delete it.
 - [x] Image uploads
 - [x] CLI commands (`create-user`, `migrate`) and architecture tests
 - [x] Docker for production and the deploy workflow
+- [ ] Redis cache and monitoring: OpenTelemetry to Grafana, Prometheus, Loki and Tempo
 - [ ] Integration tests on a real PostgreSQL (Testcontainers)
 - [ ] Notification inbox: list, unread count, mark as read
 - [ ] User management for admins: search, ban, change role
@@ -96,7 +101,7 @@ Released versions and their changes are on the Releases page.
 
 Requirements: .NET 11 SDK (11.0.101 or later), Docker.
 
-    docker compose -f docker-compose.dev.yml up -d     # PostgreSQL and Mailpit
+    docker compose -f docker-compose.dev.yml up -d     # PostgreSQL, Redis and Mailpit
     dotnet run --project api/Presentation/App.API      # or F5 in your IDE
 
 In Development, migrations are applied on startup. Then open:
@@ -116,15 +121,16 @@ token theft check; Rider and the JetBrains HTTP Client run them with one click.
 
 ## Commands
 
-| Command                                                                                                                                                     | What it does                                  |
-|-------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL and Mailpit for development |
-| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080               |
-| `dotnet test`                                                                                                                                               | builds and runs the architecture tests        |
-| `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                               |
-| `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?          |
-| `dotnet App.API.dll migrate`                                                                                                                                | applies migrations (production, at deploy)    |
-| `dotnet App.API.dll create-user <email> <name> <surname> [admin\|user]`                                                                                     | creates a confirmed user                      |
+| Command                                                                                                                                                     | What it does                               |
+|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL, Redis and Mailpit       |
+| `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080            |
+| `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                    | Grafana on :3001: traces, metrics, logs 🚧 |
+| `dotnet test`                                                                                                                                               | builds and runs the architecture tests     |
+| `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                            |
+| `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?       |
+| `dotnet App.API.dll migrate`                                                                                                                                | applies migrations (production, at deploy) |
+| `dotnet App.API.dll create-user <email> <name> <surname> [admin\|user]`                                                                                     | creates a confirmed user                   |
 
 Rider users get the pending-changes check as a shared run configuration: pick **EF: pending model changes?** in the run
 menu (it lives in `.run/`).
@@ -371,16 +377,61 @@ them: otherwise clients can fake their address.
 
 Assumes a Traefik instance on the server owning the external `traefik-net` network.
 
-    cp .env.example .env    # DOMAIN, DB_*, JWT_*, SMTP_*, ExternalAuth -> real values
-    docker compose up -d --build
-    docker compose exec api dotnet App.API.dll migrate
+    cp .env.example .env    # DOMAIN, SERVICE_NAME, DB_*, JWT_*, SMTP_*, ExternalAuth -> real values
+    sh scripts/compose.sh up -d --build
+    sh scripts/compose.sh exec api dotnet App.API.dll migrate
+
+`scripts/compose.sh` is `docker compose` plus one check: it joins the server's monitoring stack
+when there is one (see [Monitoring](#monitoring)). 🚧
 
 `.github/workflows/deploy.yml` does this on every push to `main` once the `DEPLOY_PATH`
 variable and the `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` secrets are set.
 
 - Migrations run at deploy time with `migrate`, never at startup.
+- Redis is a cache only: no disk, 128 MB, least recently used keys go first. Losing it loses
+  no data.
 - Back up the `uploads` volume as well as the database: uploaded files are not in the dump.
 - Keep the runtime patched: rebuild the images when a .NET security release comes out.
+
+## Monitoring
+
+> 🚧 **In progress:** not in the current release yet. See the [Roadmap](#roadmap).
+
+The API sends traces, metrics and logs over OpenTelemetry (OTLP) to the address in
+`OpenTelemetry:Endpoint`. Empty: nothing is sent. Error responses carry the request's trace id
+as `traceId`: paste it into Grafana to open that request's trace and logs.
+
+**Development.** One container with Grafana, Prometheus, Loki, Tempo and a collector:
+
+    docker compose -f docker-compose.dev.yml --profile observability up -d
+
+Grafana: <http://localhost:3001>, dashboard **Apps → App overview**. The API sends to
+`localhost:4317` by itself, from your IDE and from `--profile full` alike.
+
+**Production.** One monitoring stack per server, shared by every app on it, like Traefik. It is
+not part of this repository: set it up once per server, before or after the first deploy.
+
+What the API expects from it:
+
+|                         |                                                                                                                          |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Docker network          | `monitoring-net`, created by the stack                                                                                   |
+| Collector               | reachable as `otel-collector`, OTLP gRPC on port 4317                                                                    |
+| Stores                  | traces, metrics (Prometheus with `--web.enable-otlp-receiver`) and logs behind the collector                             |
+| Grafana datasource uids | `prometheus`, `loki`, `tempo`, for the dashboard in [`observability/app-overview.json`](observability/app-overview.json) |
+
+Then, for each app on the server:
+
+1. Give it its own name in `.env`: `SERVICE_NAME=shop`. Two apps with the same name look like
+   one in Grafana.
+2. Deploy, or run `sh scripts/compose.sh up -d` in the app's folder. The script sees
+   `monitoring-net`, adds [`docker-compose.monitoring.yml`](docker-compose.monitoring.yml) and
+   the API joins the network.
+3. Within a minute or two the app appears in Grafana's `service` list.
+
+Without the stack the deploy log says `no monitoring-net network` and the API runs as before.
+Keep only Grafana public (through Traefik, with a login); the stores and the collector need no
+published port. Logs still go to `logs/` as well, so nothing is lost while the stack is down.
 
 ## Adding a module
 
