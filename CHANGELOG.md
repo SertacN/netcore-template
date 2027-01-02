@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2027-01-02
+
+### Added
+
+- Integration tests (`tests/App.IntegrationTests`): the real API over HTTP on a throwaway
+  PostgreSQL started by Testcontainers. Only the mail server, the job queue and the background
+  loops are replaced. Covers sign-up and login, refresh token theft, rate limits, reminder
+  ownership, validation errors, due reminders and guest merging
+- Two guard tests: every endpoint outside auth needs a signed-in user, and every model change
+  has a migration
+- `dotnet test` runs them too, locally and in CI; Docker has to be running
+
 ## [0.7.0] - 2027-01-02
 
 ### Added
@@ -97,6 +109,7 @@ All notable changes to this project are documented here. The format follows
 - Notifications over realtime (SignalR), push (FCM, Expo) and e-mail, with push device
   registration and a test endpoint
 
+[0.8.0]: https://github.com/SertacN/netcore-template/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/SertacN/netcore-template/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/SertacN/netcore-template/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/SertacN/netcore-template/compare/v0.4.0...v0.5.0
