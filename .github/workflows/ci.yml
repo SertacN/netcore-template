@@ -15,5 +15,6 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      # The architecture tests run here: a broken layer rule fails the pull request.
+      # Architecture and integration tests: a broken layer rule or endpoint fails the pull request.
+      # The integration tests start PostgreSQL in Docker, which the Ubuntu runner has.
       - run: dotnet test --no-build -c Release

@@ -78,6 +78,8 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 
 - Katmanlı bir solution: Domain, Application, Infrastructure, Persistence ve API. Katmanlar
   arasındaki bağımlılık kuralı mimari testlerle korunuyor.
+- Entegrasyon testleri: gerçek API'ye HTTP ile, geçici bir PostgreSQL üzerinde (Testcontainers);
+  yalnızca mail sunucusu ve iş kuyruğu sahte.
 - Kendi küçük mediator'ımız (`ISender`), FluentValidation, ve sabit kodlar taşıyan
   ProblemDetails hataları.
 - PostgreSQL üzerinde EF Core. Tekrar denenmesi gereken işler için Hangfire, zamanı gelen işler
@@ -99,7 +101,7 @@ modülünü yazarken onu kopyalayabilir ya da silebilirsin.
 - [x] CLI komutları (`create-user`, `migrate`) ve mimari testler
 - [x] Production için Docker ve deploy workflow'u
 - [x] Redis önbelleği ve izleme: OpenTelemetry ile Grafana, Prometheus, Loki ve Tempo
-- [ ] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
+- [x] Gerçek PostgreSQL üzerinde entegrasyon testleri (Testcontainers)
 - [ ] Bildirim kutusu: listeleme, okunmamış sayısı, okundu yapma
 - [ ] Adminler için kullanıcı yönetimi: arama, engelleme, rol değiştirme
 - [ ] Rename script'i
@@ -136,7 +138,7 @@ istekler var. Rider ve JetBrains HTTP Client bunları tek tıkla çalıştırıy
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                          | PostgreSQL, Redis ve Mailpit'i başlatır                  |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                      | API'yi de Docker'da çalıştırır (:8080)                   |
 | `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                  | Grafana (:3001): trace, metric ve loglar                 |
-| `dotnet test`                                                                                                                                             | derler ve mimari testleri çalıştırır                     |
+| `dotnet test`                                                                                                                                             | derler ve bütün testleri çalıştırır (Docker gerekir)     |
 | `dotnet ef migrations add <Ad> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | yeni bir migration oluşturur                             |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`        | model yeni bir migration gerektiriyor mu, söyler         |
 | `dotnet App.API.dll migrate`                                                                                                                              | migration'ları uygular (production'da, deploy sırasında) |
@@ -169,6 +171,7 @@ klasöründe duruyor.
     api/Infrastructure/App.Persistence     EF Core, DbContext, konfigürasyonlar, repository'ler, migration'lar
     api/Presentation/App.API               controller'lar, auth, rate limit, SignalR, arka plan servisleri
     tests/App.ArchitectureTests            katman kuralları, test olarak
+    tests/App.IntegrationTests             API'ye HTTP ile, geçici bir PostgreSQL üzerinde (Testcontainers)
     web/                                   boş: frontend buraya gelecek
 
 Bağımlılık kuralı şöyle:

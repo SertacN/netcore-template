@@ -70,6 +70,8 @@ module, or delete it.
 
 - Layered solution (Domain, Application, Infrastructure, Persistence, API) with the
   dependency rule enforced by architecture tests.
+- Integration tests: the real API over HTTP on a throwaway PostgreSQL (Testcontainers),
+  with only the mail server and the job queue replaced.
 - A small in-house mediator (`ISender`), FluentValidation, ProblemDetails errors with stable
   codes.
 - EF Core on PostgreSQL, Hangfire for retried jobs, `BackgroundService` loops for due work.
@@ -90,7 +92,7 @@ module, or delete it.
 - [x] CLI commands (`create-user`, `migrate`) and architecture tests
 - [x] Docker for production and the deploy workflow
 - [x] Redis cache and monitoring: OpenTelemetry to Grafana, Prometheus, Loki and Tempo
-- [ ] Integration tests on a real PostgreSQL (Testcontainers)
+- [x] Integration tests on a real PostgreSQL (Testcontainers)
 - [ ] Notification inbox: list, unread count, mark as read
 - [ ] User management for admins: search, ban, change role
 - [ ] Rename script
@@ -126,7 +128,7 @@ token theft check; Rider and the JetBrains HTTP Client run them with one click.
 | `docker compose -f docker-compose.dev.yml up -d`                                                                                                            | starts PostgreSQL, Redis and Mailpit       |
 | `docker compose -f docker-compose.dev.yml --profile full up --build`                                                                                        | the API in Docker too, on :8080            |
 | `docker compose -f docker-compose.dev.yml --profile observability up -d`                                                                                    | Grafana on :3001: traces, metrics, logs    |
-| `dotnet test`                                                                                                                                               | builds and runs the architecture tests     |
+| `dotnet test`                                                                                                                                               | builds and runs all tests (needs Docker)   |
 | `dotnet ef migrations add <Name> --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence --output-dir Migrations` | a new migration                            |
 | `dotnet ef migrations has-pending-model-changes --project api/Infrastructure/App.Persistence --startup-project api/Infrastructure/App.Persistence`          | does the model need a new migration?       |
 | `dotnet App.API.dll migrate`                                                                                                                                | applies migrations (production, at deploy) |
@@ -155,6 +157,7 @@ menu (it lives in `.run/`).
     api/Infrastructure/App.Persistence     EF Core, DbContext, configurations, repositories, migrations
     api/Presentation/App.API               controllers, auth, rate limits, SignalR, background services
     tests/App.ArchitectureTests            the layer rules, as tests
+    tests/App.IntegrationTests             the API over HTTP on a throwaway PostgreSQL (Testcontainers)
     web/                                   empty: your frontend goes here
 
 The dependency rule: Domain knows nothing, Application knows only Domain, Infrastructure and
